@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback, Component } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 
 // ============================================================================
 // 1. ÍCONES INLINE EM SVG PURO (ZERO DEPENDÊNCIAS EXTERNAS -> ZERO TELA BRANCA)
@@ -43,12 +43,6 @@ const Icons = {
     <SvgIcon
       {...p}
       d={['M3 21h18', 'M5 21V7l8-4v18', 'M19 21V11l-6-4', 'M9 9h1', 'M9 13h1', 'M9 17h1']}
-    />
-  ),
-  Sliders: (p) => (
-    <SvgIcon
-      {...p}
-      d={['M4 21v-7', 'M4 10V3', 'M12 21v-9', 'M12 8V3', 'M20 21v-5', 'M20 12V3', 'M1 14h6', 'M9 8h6', 'M17 16h6']}
     />
   ),
   Server: (p) => (
@@ -109,7 +103,6 @@ const Icons = {
   ),
   Search: (p) => <SvgIcon {...p} d={['M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', 'M21 21l-4.35-4.35']} />,
   Close: (p) => <SvgIcon {...p} d={['M18 6L6 18', 'M6 6l12 12']} />,
-  Check: (p) => <SvgIcon {...p} d="M20 6L9 17l-5-5" />,
   Download: (p) => <SvgIcon {...p} d={['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'M7 10l5 5 5-5', 'M12 15V3']} />,
   Send: (p) => <SvgIcon {...p} d={['M22 2L11 13', 'M22 2l-7 20-4-9-9-4 20-7z']} />,
   ChevronLeft: (p) => <SvgIcon {...p} d="M15 18l-6-6 6-6" />,
@@ -132,10 +125,8 @@ const Icons = {
         'M8 6h8',
         'M8 10h2',
         'M12 10h2',
-        'M16 10h0',
         'M8 14h2',
         'M12 14h2',
-        'M16 14h0',
         'M8 18h2',
         'M12 18h4'
       ]}
@@ -153,10 +144,10 @@ const Icons = {
 // 2. UTILITÁRIOS SEGUROS (STORAGE, TIMEOUT FETCH, WEB AUDIO, INDICADORES)
 // ============================================================================
 const STORAGE_KEYS = {
-  WATCHLIST: 'nexus_gf_watchlist_v5',
-  ALERTS: 'nexus_gf_alerts_v5',
-  BRAPI_TOKEN: 'nexus_gf_brapi_token_v5',
-  AV_TOKEN: 'nexus_gf_av_token_v5'
+  WATCHLIST: 'nexus_gf_watchlist_v6',
+  ALERTS: 'nexus_gf_alerts_v6',
+  BRAPI_TOKEN: 'nexus_gf_brapi_token_v6',
+  AV_TOKEN: 'nexus_gf_av_token_v6'
 };
 
 function safeNum(val, fallback = 0) {
@@ -183,7 +174,7 @@ function safeWriteStorage(key, val) {
   }
 }
 
-async function fetchWithTimeout(url, timeoutMs = 4200) {
+async function fetchWithTimeout(url, timeoutMs = 4000) {
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
   try {
@@ -197,7 +188,7 @@ async function fetchWithTimeout(url, timeoutMs = 4200) {
   }
 }
 
-async function fetchWithCorsFallback(url, timeoutMs = 4200) {
+async function fetchWithCorsFallback(url, timeoutMs = 4000) {
   const candidates = [
     url,
     `https://corsproxy.io/?${encodeURIComponent(url)}`,
@@ -323,7 +314,7 @@ function computePearson(seriesA, seriesB) {
 // ============================================================================
 // 3. ERROR BOUNDARY DE NÍVEL RAIZ (PROTEÇÃO TOTAL CONTRA TELA BRANCA)
 // ============================================================================
-class AppErrorBoundary extends Component {
+class AppErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
     this.state = { hasError: false, errorMessage: '' };
@@ -492,13 +483,13 @@ const CONTINENT_POLYGONS = [
 ];
 
 // ============================================================================
-// 5. BASE DE DADOS INSTITUCIONAL (28 ATIVOS, ECONOMIAS GLOBAIS, TELECOM, ENERGIA)
+// 5. BASE DE DADOS INSTITUCIONAL (33 ATIVOS, ECONOMIAS GLOBAIS, TELECOM, ENERGIA)
 // ============================================================================
 const ASSET_CATEGORIES = [
-  { id: 'all', label: 'Todos (28)' },
+  { id: 'all', label: 'Todos (33)' },
   { id: 'acoes_eua', label: 'Ações EUA & IA' },
   { id: 'acoes_b3', label: 'Ações B3' },
-  { id: 'fiis', label: 'FIIs' },
+  { id: 'fiis', label: 'FIIs & REITs' },
   { id: 'rendafixa', label: 'Renda Fixa' },
   { id: 'cripto', label: 'Cripto' },
   { id: 'commodities', label: 'Câmbio & Commodities' },
@@ -712,6 +703,121 @@ const INITIAL_ASSETS = [
       { label: 'DY Mensal', value: '1,04%' },
       { label: 'DY 12m', value: '12,75%' },
       { label: 'PL Total', value: 'R$ 6,8 Bi' }
+    ]
+  },
+  {
+    id: 'KNRI11',
+    ticker: 'KNRI11',
+    name: 'Kinea Renda Imobiliária FII',
+    category: 'fiis',
+    currency: 'R$',
+    price: 142.8,
+    changePct: 0.48,
+    volume: '14,2M',
+    volatility: 0.0011,
+    sentiment: 89,
+    mentions: 6800,
+    yield12m: 10.6,
+    summary: 'Portfólio híbrido de galpões logísticos e edifícios corporativos AAA em SP e RJ com contratos atípicos.',
+    fundamentals: [
+      { label: 'P/VP', value: '0,89x' },
+      { label: 'Cap Rate', value: '9,6% a.a.' },
+      { label: 'Vacância', value: '3,4%' },
+      { label: 'DY Mensal', value: '0,74%' },
+      { label: 'DY 12m', value: '9,15%' },
+      { label: 'Imóveis', value: '21 ativos' }
+    ]
+  },
+  {
+    id: 'XPML11',
+    ticker: 'XPML11',
+    name: 'XP Malls FII (Shoppings)',
+    category: 'fiis',
+    currency: 'R$',
+    price: 104.6,
+    changePct: 0.72,
+    volume: '26,8M',
+    volatility: 0.0013,
+    sentiment: 90,
+    mentions: 8400,
+    yield12m: 11.8,
+    summary: 'Participação nos principais shoppings dominantes do país com forte crescimento de vendas/m² e NOI.',
+    fundamentals: [
+      { label: 'P/VP', value: '0,93x' },
+      { label: 'Cap Rate', value: '9,8% a.a.' },
+      { label: 'Vacância', value: '4,1%' },
+      { label: 'DY Mensal', value: '0,88%' },
+      { label: 'DY 12m', value: '10,65%' },
+      { label: 'Shoppings', value: '18 ativos' }
+    ]
+  },
+  {
+    id: 'VISC11',
+    ticker: 'VISC11',
+    name: 'Vinci Shopping Centers FII',
+    category: 'fiis',
+    currency: 'R$',
+    price: 111.2,
+    changePct: 0.41,
+    volume: '12,7M',
+    volatility: 0.0012,
+    sentiment: 85,
+    mentions: 5300,
+    yield12m: 10.9,
+    summary: 'Carteira pulverizada em 15 estados com foco em aluguel percentual e repasse de inflação (IGP-M/IPCA).',
+    fundamentals: [
+      { label: 'P/VP', value: '0,90x' },
+      { label: 'Cap Rate', value: '9,5% a.a.' },
+      { label: 'Vacância', value: '5,2%' },
+      { label: 'DY Mensal', value: '0,81%' },
+      { label: 'DY 12m', value: '9,85%' },
+      { label: 'NOI/m²', value: '+8,4% a.a.' }
+    ]
+  },
+  {
+    id: 'PLD',
+    ticker: 'PLD',
+    name: 'Prologis Inc (REIT Logístico EUA)',
+    category: 'fiis',
+    currency: 'US$',
+    price: 118.4,
+    changePct: 1.15,
+    volume: '980M',
+    volatility: 0.0018,
+    sentiment: 88,
+    mentions: 5900,
+    yield12m: 14.2,
+    summary: 'Maior REIT logístico do planeta com galpões urbanos estratégicos e conversão para data centers edge.',
+    fundamentals: [
+      { label: 'P/FFO (12m)', value: '20,8x' },
+      { label: 'Cap Rate', value: '6,2% a.a.' },
+      { label: 'Vacância', value: '3,8%' },
+      { label: 'Dividend Yield', value: '3,35%' },
+      { label: 'Área Global', value: '1,2 Bi sq ft' },
+      { label: 'Rating', value: 'A (S&P)' }
+    ]
+  },
+  {
+    id: 'O',
+    ticker: 'O',
+    name: 'Realty Income Corp (REIT Mensal)',
+    category: 'fiis',
+    currency: 'US$',
+    price: 58.9,
+    changePct: 0.56,
+    volume: '620M',
+    volatility: 0.0014,
+    sentiment: 87,
+    mentions: 6400,
+    yield12m: 11.4,
+    summary: 'The Monthly Dividend Company — mais de 15.400 imóveis comerciais com contratos Triple-Net (NNN).',
+    fundamentals: [
+      { label: 'P/FFO (12m)', value: '13,9x' },
+      { label: 'Cap Rate', value: '7,1% a.a.' },
+      { label: 'Vacância', value: '1,3%' },
+      { label: 'Dividend Yield', value: '5,48%' },
+      { label: 'Dividendo', value: 'Mensal (US$)' },
+      { label: 'Contratos NNN', value: '9,4 anos' }
     ]
   },
   {
@@ -1620,6 +1726,11 @@ const ASSET_SECTOR_META = {
   HGLG11: { sector: 'Imobiliário & FIIs', capB: 6 },
   MXRF11: { sector: 'Imobiliário & FIIs', capB: 4 },
   KNCR11: { sector: 'Imobiliário & FIIs', capB: 7 },
+  KNRI11: { sector: 'Imobiliário & FIIs', capB: 4 },
+  XPML11: { sector: 'Imobiliário & FIIs', capB: 5 },
+  VISC11: { sector: 'Imobiliário & FIIs', capB: 3 },
+  PLD: { sector: 'Imobiliário & FIIs', capB: 110 },
+  O: { sector: 'Imobiliário & FIIs', capB: 52 },
   IPCA2035: { sector: 'Bancos & Financeiro', capB: 140 },
   SELIC2029: { sector: 'Bancos & Financeiro', capB: 190 },
   BTC: { sector: 'Cripto', capB: 2070 },
@@ -1827,7 +1938,7 @@ function HorizontalScrollTrack({ children, dragSuppressRef, trackClassName = '' 
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(false);
 
-  const checkEdges = useCallback(() => {
+  const checkEdges = React.useCallback(() => {
     const el = ref.current;
     if (!el) return;
     setCanLeft(el.scrollLeft > 4);
@@ -1944,7 +2055,6 @@ function HolographicGlobe3D({ nodes, selectedNode, onSelectNode, arcs = [], titl
     return a;
   };
 
-  // Centraliza suavemente o globo quando o usuário seleciona um país ou hub
   useEffect(() => {
     if (!selectedNode) return;
     targetRotRef.current = {
@@ -1979,7 +2089,7 @@ function HolographicGlobe3D({ nodes, selectedNode, onSelectNode, arcs = [], titl
   const CY = 260;
   const R = 192 * zoom;
 
-  const project3D = useCallback(
+  const project3D = React.useCallback(
     (lat, lon, altScale = 1) => {
       const phi = (lat * Math.PI) / 180;
       const lambda = ((lon + rotLon) * Math.PI) / 180;
@@ -2002,7 +2112,6 @@ function HolographicGlobe3D({ nodes, selectedNode, onSelectNode, arcs = [], titl
     [rotLon, rotLat, R]
   );
 
-  // Interpolação esférica (SLERP) para arcos 3D elevados e contornos precisos
   const slerpGeo = (lat1, lon1, lat2, lon2, t) => {
     const p1 = (lat1 * Math.PI) / 180;
     const l1 = (lon1 * Math.PI) / 180;
@@ -2034,13 +2143,11 @@ function HolographicGlobe3D({ nodes, selectedNode, onSelectNode, arcs = [], titl
     };
   };
 
-  // Constrói o path SVG dos continentes com recorte suave no horizonte da esfera
   const continentPaths = useMemo(() => {
     return CONTINENT_POLYGONS.map((cont) => {
       const projected = cont.coords.map(([lat, lon]) => {
         const p = project3D(lat, lon, 1);
         if (p.z >= 0) return { x: p.x, y: p.y, front: true };
-        // Projeta pontos do hemisfério oculto na borda do horizonte para evitar rasgos no polígono
         const dx = p.x - CX;
         const dy = p.y - CY;
         const dist = Math.hypot(dx, dy) || 1;
@@ -2052,9 +2159,10 @@ function HolographicGlobe3D({ nodes, selectedNode, onSelectNode, arcs = [], titl
       });
       const frontCount = projected.filter((pt) => pt.front).length;
       if (frontCount < 2) return null;
-      const d = projected
-        .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`)
-        .join(' ') + ' Z';
+      const d =
+        projected
+          .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`)
+          .join(' ') + ' Z';
       return { ...cont, d, frontRatio: frontCount / projected.length };
     }).filter(Boolean);
   }, [project3D, R]);
@@ -2087,7 +2195,6 @@ function HolographicGlobe3D({ nodes, selectedNode, onSelectNode, arcs = [], titl
 
   return (
     <div className="relative flex flex-col items-center justify-between bg-gradient-to-b from-slate-950 via-slate-900/95 to-slate-950 border border-cyan-500/30 rounded-3xl p-4 sm:p-5 shadow-[0_0_50px_rgba(6,182,212,0.12)] overflow-hidden select-none">
-      {/* Grade de fundo estilo projetor holográfico */}
       <div
         className="pointer-events-none absolute inset-0 opacity-20"
         style={{
@@ -2097,7 +2204,6 @@ function HolographicGlobe3D({ nodes, selectedNode, onSelectNode, arcs = [], titl
         }}
       />
 
-      {/* Barra Superior do Holograma */}
       <div className="relative z-10 w-full flex items-center justify-between gap-2 pb-2">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />
@@ -2139,7 +2245,6 @@ function HolographicGlobe3D({ nodes, selectedNode, onSelectNode, arcs = [], titl
         </div>
       </div>
 
-      {/* Canvas SVG 3D Holográfico de Grande Porte */}
       <svg
         viewBox="0 0 520 520"
         className="relative z-10 w-full max-w-[490px] h-[360px] sm:h-[450px] lg:h-[470px] cursor-grab active:cursor-grabbing touch-none"
@@ -2174,7 +2279,6 @@ function HolographicGlobe3D({ nodes, selectedNode, onSelectNode, arcs = [], titl
           </clipPath>
         </defs>
 
-        {/* Feixe de Projeção Holográfica Inferior */}
         <polygon
           points={`${CX - R * 0.55},${CY + R * 0.88} ${CX + R * 0.55},${CY + R * 0.88} ${CX + R * 0.85},504 ${CX - R * 0.85},504`}
           fill="url(#holoHaloGrad)"
@@ -2183,7 +2287,6 @@ function HolographicGlobe3D({ nodes, selectedNode, onSelectNode, arcs = [], titl
         <ellipse cx={CX} cy="502" rx={R * 0.82} ry="10" fill="none" stroke="url(#holoPedestal)" strokeWidth="2.2" />
         <ellipse cx={CX} cy="502" rx={R * 0.52} ry="5" fill="none" stroke="#10b981" strokeOpacity="0.45" strokeWidth="1.2" />
 
-        {/* Atmosfera Externa e Anéis Orbitais Inclinados */}
         <circle cx={CX} cy={CY} r={R * 1.18} fill="url(#holoHaloGrad)" />
         <ellipse
           cx={CX}
@@ -2210,12 +2313,9 @@ function HolographicGlobe3D({ nodes, selectedNode, onSelectNode, arcs = [], titl
           strokeDasharray="3 7"
         />
 
-        {/* Corpo Principal da Esfera 3D */}
         <circle cx={CX} cy={CY} r={R} fill="url(#holoCoreGrad)" stroke="#22d3ee" strokeOpacity="0.55" strokeWidth="1.8" />
 
-        {/* Conteúdo Recortado na Esfera (Grade + Continentes) */}
         <g clipPath="url(#holoSphereClip)">
-          {/* Paralelos 3D */}
           {latRings.map((lat) => {
             const pts = [];
             for (let lon = -180; lon <= 180; lon += 8) {
@@ -2235,7 +2335,6 @@ function HolographicGlobe3D({ nodes, selectedNode, onSelectNode, arcs = [], titl
             );
           })}
 
-          {/* Meridianos 3D */}
           {lonMeridians.map((lon) => {
             const pts = [];
             for (let lat = -86; lat <= 86; lat += 8) {
@@ -2254,7 +2353,6 @@ function HolographicGlobe3D({ nodes, selectedNode, onSelectNode, arcs = [], titl
             );
           })}
 
-          {/* Contornos Reais dos Continentes em 3D */}
           {continentPaths.map((c) => (
             <path
               key={c.id}
@@ -2267,7 +2365,6 @@ function HolographicGlobe3D({ nodes, selectedNode, onSelectNode, arcs = [], titl
             />
           ))}
 
-          {/* Linha de Varredura Holográfica Vertical Suave */}
           <line
             x1={CX - R}
             y1={CY - R + pulsePhase * R * 2}
@@ -2279,7 +2376,6 @@ function HolographicGlobe3D({ nodes, selectedNode, onSelectNode, arcs = [], titl
           />
         </g>
 
-        {/* Arcos 3D Elevados (Fluxos Comerciais / Cabos Submarinos) */}
         {arcs.map(([fromId, toId, color], idx) => {
           const nA = nodes.find((n) => n.id === fromId);
           const nB = nodes.find((n) => n.id === toId);
@@ -2328,7 +2424,6 @@ function HolographicGlobe3D({ nodes, selectedNode, onSelectNode, arcs = [], titl
           );
         })}
 
-        {/* Pins 3D Clicáveis sobre os Países e Hubs */}
         {nodes.map((node) => {
           const pos = project3D(node.lat, node.lon, 1.01);
           if (!pos.visible) return null;
@@ -2342,7 +2437,6 @@ function HolographicGlobe3D({ nodes, selectedNode, onSelectNode, arcs = [], titl
               }}
               className="cursor-pointer"
             >
-              {/* Aura pulsante do pin */}
               <circle
                 cx={pos.x}
                 cy={pos.y}
@@ -2353,7 +2447,6 @@ function HolographicGlobe3D({ nodes, selectedNode, onSelectNode, arcs = [], titl
                 {isSelected && <animate attributeName="r" values="10;20;10" dur="1.8s" repeatCount="indefinite" />}
               </circle>
 
-              {/* Núcleo do Pin */}
               <circle
                 cx={pos.x}
                 cy={pos.y}
@@ -2363,7 +2456,6 @@ function HolographicGlobe3D({ nodes, selectedNode, onSelectNode, arcs = [], titl
                 strokeWidth="2"
               />
 
-              {/* Etiqueta Holográfica Flutuante */}
               <g transform={`translate(${pos.x + 10}, ${pos.y - 10})`}>
                 <rect
                   x="0"
@@ -2426,7 +2518,7 @@ function MiniHolographicGlobeLogo({ onNavigateGlobe }) {
   const CY = 47;
   const R = 33;
 
-  const projectMini3D = useCallback(
+  const projectMini3D = React.useCallback(
     (lat, lon) => {
       const phi = (lat * Math.PI) / 180;
       const lambda = ((lon + rotLon) * Math.PI) / 180;
@@ -2533,7 +2625,6 @@ function MiniHolographicGlobeLogo({ onNavigateGlobe }) {
           </clipPath>
         </defs>
 
-        {/* Pedestal luminoso holográfico */}
         <polygon
           points={`${CX - 18},${CY + 28} ${CX + 18},${CY + 28} ${CX + 28},93 ${CX - 28},93`}
           fill="#22d3ee"
@@ -2541,7 +2632,6 @@ function MiniHolographicGlobeLogo({ onNavigateGlobe }) {
         />
         <ellipse cx={CX} cy="93" rx="28" ry="3.5" fill="none" stroke="url(#miniPedestalGrad)" strokeWidth="2" />
 
-        {/* Anel orbital holográfico */}
         <ellipse
           cx={CX}
           cy={CY}
@@ -2555,10 +2645,8 @@ function MiniHolographicGlobeLogo({ onNavigateGlobe }) {
           strokeDasharray="3 3"
         />
 
-        {/* Esfera 3D */}
         <circle cx={CX} cy={CY} r={R} fill="url(#miniHoloSphere)" stroke="#22d3ee" strokeWidth="1.5" />
 
-        {/* Grade e Continentes 3D */}
         <g clipPath="url(#miniHoloClip)">
           {[-30, 0, 30].map((lat) => {
             const pts = [];
@@ -2607,7 +2695,6 @@ function MiniHolographicGlobeLogo({ onNavigateGlobe }) {
             />
           ))}
 
-          {/* Varredura holográfica */}
           <line
             x1={CX - R}
             y1={CY - R + pulsePhase * R * 2}
@@ -2955,7 +3042,7 @@ function RealtimeChartPanel({
 }
 
 // ============================================================================
-// 9. TERMINAL PRINCIPAL (TODAS AS 11 ABAS + BARRAMENTO 2s + COPILOTO IA)
+// 9. TERMINAL PRINCIPAL (TODAS AS 13 ABAS + BARRAMENTO 2s + COPILOTO IA)
 // ============================================================================
 function NexusGlobalTerminal() {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -2966,7 +3053,6 @@ function NexusGlobalTerminal() {
   const [timeframe, setTimeframe] = useState('1H');
   const [isLive, setIsLive] = useState(true);
 
-  // Motor Híbrido 2s (APIs Reais <-> Simulação 2s)
   const [dataMode, setDataMode] = useState('real');
   const [countdown, setCountdown] = useState(2);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -2996,8 +3082,40 @@ function NexusGlobalTerminal() {
     cdi: 12.15,
     ipca12m: 4.45,
     ptax: 5.68,
-    incc: 0.54
+    incc: 0.58
   });
+
+  // Dados estruturados e histórico 12m para Imobiliário & INCC
+  const [realEstateMetrics, setRealEstateMetrics] = useState({
+    inccMonth: 0.58,
+    incc12m: 6.42,
+    igpmMonth: 0.49,
+    igpm12m: 5.85,
+    cubBrasilM2: 2184.5,
+    avgCapRateFii: 9.45,
+    avgVacancyPct: 8.2,
+    refDate: 'Ref. BCB/FGV • Calibrado',
+    sourceStatus: 'SINCRONIZANDO BCB SGS',
+    history12m: [
+      { month: 'Jan', incc: 0.42, igpm: 0.31, cub: 2072 },
+      { month: 'Fev', incc: 0.38, igpm: 0.25, cub: 2080 },
+      { month: 'Mar', incc: 0.45, igpm: 0.39, cub: 2089 },
+      { month: 'Abr', incc: 0.51, igpm: 0.44, cub: 2100 },
+      { month: 'Mai', incc: 0.68, igpm: 0.58, cub: 2114 },
+      { month: 'Jun', incc: 0.62, igpm: 0.52, cub: 2127 },
+      { month: 'Jul', incc: 0.55, igpm: 0.48, cub: 2139 },
+      { month: 'Ago', incc: 0.59, igpm: 0.51, cub: 2152 },
+      { month: 'Set', incc: 0.48, igpm: 0.46, cub: 2162 },
+      { month: 'Out', incc: 0.53, igpm: 0.55, cub: 2173 },
+      { month: 'Nov', incc: 0.44, igpm: 0.47, cub: 2182 },
+      { month: 'Dez', incc: 0.58, igpm: 0.49, cub: 2184.5 }
+    ]
+  });
+
+  const [inccSimBalance, setInccSimBalance] = useState(380000);
+  const [inccSimMonths, setInccSimMonths] = useState(24);
+  const [inccSimSpreadPct, setInccSimSpreadPct] = useState(0);
+  const [realEstateFilter, setRealEstateFilter] = useState('all');
 
   const [assetBadges, setAssetBadges] = useState(() => {
     const m = {};
@@ -3011,25 +3129,21 @@ function NexusGlobalTerminal() {
     return m;
   });
 
-  // Estados das abas especializadas
   const [selectedCountry, setSelectedCountry] = useState(GLOBAL_ECONOMIES[1]);
   const [calendarFilter, setCalendarFilter] = useState('Todos');
   const [curveCountry, setCurveCountry] = useState('brazil');
 
-  // Simulador Quantitativo de Carteira
   const [wStocks, setWStocks] = useState(35);
   const [wFiis, setWFiis] = useState(25);
   const [wFixed, setWFixed] = useState(25);
   const [wCrypto, setWCrypto] = useState(15);
   const [horizonYears, setHorizonYears] = useState(5);
 
-  // Telecom & Cabos Submarinos
   const [selectedHub, setSelectedHub] = useState(TELECOM_HUBS[0]);
   const [selectedYearDc, setSelectedYearDc] = useState('2026');
   const [selectedArchLayer, setSelectedArchLayer] = useState('ai-clusters');
   const [telecomLiveDelta, setTelecomLiveDelta] = useState({});
 
-  // Energia & Subestações
   const [selectedEnergyId, setSelectedEnergyId] = useState('NE_BR');
   const [dcMw, setDcMw] = useState(40);
   const [rackKw, setRackKw] = useState(60);
@@ -3038,7 +3152,6 @@ function NexusGlobalTerminal() {
   const [weatherByPole, setWeatherByPole] = useState({});
   const [substationDelta, setSubstationDelta] = useState({});
 
-  // Alertas Inteligentes & Toasts
   const [alertRules, setAlertRules] = useState(() => {
     const saved = safeReadStorage(STORAGE_KEYS.ALERTS, null);
     return Array.isArray(saved) && saved.length > 0 ? saved : INITIAL_ALERT_RULES;
@@ -3051,10 +3164,8 @@ function NexusGlobalTerminal() {
   const [newAlertMetric, setNewAlertMetric] = useState('price_above');
   const [newAlertThreshold, setNewAlertThreshold] = useState('170');
 
-  // Comparador & Correlação
   const [compareIds, setCompareIds] = useState(['NVDA', 'EQIX', 'CEG', 'BTC']);
 
-  // Watchlist & Relatórios
   const [watchlist, setWatchlist] = useState(() => {
     const saved = safeReadStorage(STORAGE_KEYS.WATCHLIST, null);
     if (Array.isArray(saved) && saved.length > 0) return saved;
@@ -3073,25 +3184,20 @@ function NexusGlobalTerminal() {
   });
   const [copyFeedback, setCopyFeedback] = useState(false);
 
-  // 1. Order Book L2 & Heatmap de Mercado
   const [heatmapSector, setHeatmapSector] = useState('all');
   const [orderBookPulse, setOrderBookPulse] = useState(0);
 
-  // 2. Cronograma Gantt & Supply Chain Delay (Data Centers)
   const [supplyDelayMonths, setSupplyDelayMonths] = useState(2);
   const [idcRatePct, setIdcRatePct] = useState(11.5);
 
-  // 3. Stress Test Macro ("E se...?")
   const [activeStressId, setActiveStressId] = useState('base');
 
-  // 4. Planejamento Tributário & Come-Cotas (Brasil)
   const [taxInvestAmount, setTaxInvestAmount] = useState(100000);
   const [taxDays, setTaxDays] = useState(540);
   const [taxGrossAnnualPct, setTaxGrossAnnualPct] = useState(13.2);
   const [taxMonthlyStockSales, setTaxMonthlyStockSales] = useState(18500);
   const [taxDayTradeMode, setTaxDayTradeMode] = useState(false);
 
-  // IA Advisor & Copiloto Contextual
   const [isCopilotOpen, setIsCopilotOpen] = useState(false);
   const [copilotInput, setCopilotInput] = useState('');
   const [copilotMessages, setCopilotMessages] = useState([
@@ -3214,7 +3320,7 @@ function NexusGlobalTerminal() {
   // ==========================================================================
   // SINCRONIZAÇÃO COM APIS REAIS (BINANCE REST, AWESOMEAPI, BCB SGS, BRAPI, YAHOO, OPEN-METEO)
   // ==========================================================================
-  const syncAllRealApis = useCallback(async () => {
+  const syncAllRealApis = React.useCallback(async () => {
     if (isSyncingRef.current) return;
     isSyncingRef.current = true;
     setIsSyncing(true);
@@ -3230,222 +3336,280 @@ function NexusGlobalTerminal() {
       if (!Number.isFinite(price) || price <= 0) return;
       const roundedPrice = Number(price.toFixed(2));
       const roundedPct = Number(safeNum(changePct, 0).toFixed(2));
-      const prev = realAnchorsRef.current[id];
-      const changed = !prev || prev.price !== roundedPrice;
       realAnchorsRef.current[id] = {
         price: roundedPrice,
         changePct: roundedPct,
         lastSyncTime: nowTime,
-        isLiveMarket: changed || id === 'BTC' || id === 'ETH' || id === 'SOL',
+        isLiveMarket: true,
         provider
       };
-      setAssetBadges((old) => ({
-        ...old,
-        [id]: {
-          sourceTag: changed || id === 'BTC' || id === 'ETH' || id === 'SOL' ? 'API REAL AO VIVO' : 'API REAL + LIVE',
-          lastSyncTime: nowTime,
-          isLiveMarket: changed
-        }
+      setAssetBadges((prev) => ({
+        ...prev,
+        [id]: { sourceTag: `API REAL • ${provider}`, lastSyncTime: nowTime, isLiveMarket: true }
       }));
     };
 
-    // 1. Binance REST 24hr + fallback CoinGecko
     try {
-      const binanceRest = await fetchWithTimeout(
-        'https://api.binance.com/api/v3/ticker/24hr?symbols=["BTCUSDT","ETHUSDT","SOLUSDT"]',
-        3000
-      );
-      if (Array.isArray(binanceRest)) {
-        const mapSym = { BTCUSDT: 'BTC', ETHUSDT: 'ETH', SOLUSDT: 'SOL' };
-        binanceRest.forEach((item) => {
-          const id = mapSym[item?.symbol];
-          if (id && item?.lastPrice) {
-            recordRealQuote(id, safeNum(item.lastPrice, 0), safeNum(item.priceChangePercent, 0), 'Binance REST');
-          }
-        });
-        setProviderStatus((prev) => ({ ...prev, binance: 'online' }));
-      }
-    } catch {
+      // 1. Binance REST (BTC, ETH, SOL)
       try {
-        const cg = await fetchWithTimeout(
-          'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true',
+        const binData = await fetchWithTimeout(
+          'https://api.binance.com/api/v3/ticker/24hr?symbols=%5B%22BTCUSDT%22,%22ETHUSDT%22,%22SOLUSDT%22%5D',
           3500
         );
-        if (cg?.bitcoin?.usd) recordRealQuote('BTC', cg.bitcoin.usd, cg.bitcoin.usd_24h_change, 'CoinGecko');
-        if (cg?.ethereum?.usd) recordRealQuote('ETH', cg.ethereum.usd, cg.ethereum.usd_24h_change, 'CoinGecko');
-        if (cg?.solana?.usd) recordRealQuote('SOL', cg.solana.usd, cg.solana.usd_24h_change, 'CoinGecko');
-        setProviderStatus((prev) => ({ ...prev, binance: 'online' }));
+        if (Array.isArray(binData)) {
+          const mapBin = { BTCUSDT: 'BTC', ETHUSDT: 'ETH', SOLUSDT: 'SOL' };
+          binData.forEach((item) => {
+            const id = mapBin[item?.symbol];
+            if (id && item?.lastPrice) {
+              recordRealQuote(id, safeNum(item.lastPrice, 0), safeNum(item.priceChangePercent, 0), 'Binance');
+            }
+          });
+          setProviderStatus((prev) => ({ ...prev, binance: 'online' }));
+        }
       } catch {
-        setProviderStatus((prev) => ({ ...prev, binance: 'fallback' }));
+        setProviderStatus((prev) => ({ ...prev, binance: wsConnected ? 'online' : 'fallback' }));
       }
-    }
 
-    // 2. AwesomeAPI Câmbio (USD/BRL)
-    try {
-      const aw = await fetchWithTimeout('https://economia.awesomeapi.com.br/last/USD-BRL,EUR-BRL', 3000);
-      if (aw?.USDBRL?.bid) {
-        const usd = Number(safeNum(aw.USDBRL.bid, 5.68).toFixed(2));
-        const pct = Number(safeNum(aw.USDBRL.pctChange, 0).toFixed(2));
-        recordRealQuote('USDBRL', usd, pct, 'AwesomeAPI');
-        setMacroData((prev) => ({ ...prev, ptax: usd }));
-        setProviderStatus((prev) => ({ ...prev, awesome: 'online' }));
+      // 2. AwesomeAPI (USD-BRL)
+      try {
+        const fxData = await fetchWithTimeout('https://economia.awesomeapi.com.br/last/USD-BRL', 3500);
+        const usd = fxData?.USDBRL;
+        if (usd?.bid) {
+          const bid = safeNum(usd.bid, 0);
+          const pct = safeNum(usd.pctChange, 0);
+          if (bid > 0) {
+            recordRealQuote('USDBRL', bid, pct, 'AwesomeAPI');
+            setMacroData((prev) => ({ ...prev, ptax: Number(bid.toFixed(2)) }));
+            setProviderStatus((prev) => ({ ...prev, awesome: 'online' }));
+          }
+        }
+      } catch {
+        setProviderStatus((prev) => ({ ...prev, awesome: 'fallback' }));
       }
-    } catch {
-      setProviderStatus((prev) => ({ ...prev, awesome: 'fallback' }));
-    }
 
-    // 3. BCB SGS (Selic, CDI, IPCA 12m, INCC-M)
-    if (cycle === 1 || cycle % 4 === 0) {
-      const series = [
-        ['selic', 432],
-        ['cdi', 4389],
-        ['ipca12m', 13522],
-        ['incc', 192]
-      ];
-      let hits = 0;
-      await Promise.all(
-        series.map(async ([key, code]) => {
-          try {
-            const data = await fetchWithTimeout(
-              `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${code}/dados/ultimos/1?formato=json`,
-              3500
-            );
-            if (Array.isArray(data) && data[0]?.valor) {
-              const v = safeNum(String(data[0].valor).replace(',', '.'), NaN);
-              if (Number.isFinite(v)) {
-                hits++;
-                setMacroData((prev) => ({ ...prev, [key]: v }));
-                if (key === 'selic') {
-                  recordRealQuote('SELIC2029', v, 0.02, 'BCB SGS');
+      // 3. BCB SGS (Selic, CDI, IPCA 12m + séries históricas 12m de INCC-M [192] e IGP-M [189])
+      if (cycle === 1 || cycle % 4 === 0) {
+        const series = [
+          ['selic', 432],
+          ['cdi', 4389],
+          ['ipca12m', 13522]
+        ];
+        let hits = 0;
+        await Promise.all(
+          series.map(async ([key, code]) => {
+            try {
+              const data = await fetchWithCorsFallback(
+                `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${code}/dados/ultimos/1?formato=json`,
+                3500
+              );
+              if (Array.isArray(data) && data[0]?.valor) {
+                const v = safeNum(String(data[0].valor).replace(',', '.'), NaN);
+                if (Number.isFinite(v)) {
+                  hits++;
+                  setMacroData((prev) => ({ ...prev, [key]: v }));
+                  if (key === 'selic') {
+                    recordRealQuote('SELIC2029', v, 0.02, 'BCB SGS');
+                  }
                 }
               }
+            } catch {
+              // Mantém último valor
             }
-          } catch {
-            // Mantém último valor
-          }
-        })
-      );
-      setProviderStatus((prev) => ({ ...prev, bcb: hits > 0 ? 'online' : 'fallback' }));
-    }
+          })
+        );
 
-    // 4. Ações B3 & FIIs via Brapi + fallback CORS
-    let equityHits = 0;
-    try {
-      const b3Tickers = 'PETR4,VALE3,ITUB4,EQTL3,EGIE3,TAEE11,VIVT3,TIMS3,HGLG11,MXRF11,KNCR11';
-      const qToken = brapiToken ? `?token=${encodeURIComponent(brapiToken)}` : '';
-      const brapi = await fetchWithCorsFallback(`https://brapi.dev/api/quote/${b3Tickers}${qToken}`, 4200);
-      if (Array.isArray(brapi?.results)) {
-        brapi.results.forEach((r) => {
-          if (r?.symbol && Number.isFinite(Number(r.regularMarketPrice))) {
-            equityHits++;
-            recordRealQuote(
-              r.symbol,
-              Number(r.regularMarketPrice),
-              safeNum(r.regularMarketChangePercent, 0),
-              'Brapi B3'
-            );
-          }
-        });
-      }
-    } catch {
-      // Continua para Yahoo Finance
-    }
-
-    // 5. Ações EUA, B3 (.SA) & Ouro via Yahoo Finance v8
-    const yahooList = [
-      ['NVDA', 'NVDA'],
-      ['AAPL', 'AAPL'],
-      ['MSFT', 'MSFT'],
-      ['EQIX', 'EQIX'],
-      ['DLR', 'DLR'],
-      ['ANET', 'ANET'],
-      ['AMT', 'AMT'],
-      ['CEG', 'CEG'],
-      ['VST', 'VST'],
-      ['VRT', 'VRT'],
-      ['GOLD', 'GC=F'],
-      ['PETR4', 'PETR4.SA'],
-      ['VALE3', 'VALE3.SA'],
-      ['ITUB4', 'ITUB4.SA'],
-      ['EQTL3', 'EQTL3.SA'],
-      ['EGIE3', 'EGIE3.SA'],
-      ['TAEE11', 'TAEE11.SA'],
-      ['VIVT3', 'VIVT3.SA'],
-      ['TIMS3', 'TIMS3.SA'],
-      ['HGLG11', 'HGLG11.SA'],
-      ['MXRF11', 'MXRF11.SA'],
-      ['KNCR11', 'KNCR11.SA']
-    ];
-    await Promise.all(
-      yahooList.map(async ([id, sym]) => {
+        // Busca últimos 12 meses reais do INCC-M (Série 192) e IGP-M (Série 189) no BCB SGS
         try {
-          const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1m&range=1d`;
-          const yData = await fetchWithCorsFallback(yUrl, 4200);
-          const meta = yData?.chart?.result?.[0]?.meta;
-          if (meta && Number.isFinite(Number(meta.regularMarketPrice))) {
-            const p = Number(meta.regularMarketPrice);
-            const prevClose = safeNum(meta.chartPreviousClose ?? meta.previousClose, p);
-            const pct = prevClose > 0 ? ((p - prevClose) / prevClose) * 100 : 0;
-            equityHits++;
-            recordRealQuote(id, p, pct, 'Yahoo Finance');
-          }
-        } catch {
-          // Mantém âncora real anterior
-        }
-      })
-    );
-    setProviderStatus((prev) => ({
-      ...prev,
-      equities: equityHits > 0 || Object.keys(realAnchorsRef.current).length >= 5 ? 'online' : 'fallback'
-    }));
+          const [inccList, igpmList] = await Promise.all([
+            fetchWithCorsFallback('https://api.bcb.gov.br/dados/serie/bcdata.sgs.192/dados/ultimos/12?formato=json', 3800),
+            fetchWithCorsFallback('https://api.bcb.gov.br/dados/serie/bcdata.sgs.189/dados/ultimos/12?formato=json', 3800)
+          ]);
 
-    // 6. Temperatura real dos polos via Open-Meteo API
-    if (cycle === 1 || cycle % 10 === 0) {
-      let meteoHits = 0;
-      await Promise.all(
-        DC_ENERGY_REGIONS.map(async (reg) => {
-          try {
-            const w = await fetchWithTimeout(
-              `https://api.open-meteo.com/v1/forecast?latitude=${reg.lat}&longitude=${reg.lon}&current=temperature_2m`,
-              3500
-            );
-            const temp = safeNum(w?.current?.temperature_2m, NaN);
-            if (Number.isFinite(temp)) {
-              meteoHits++;
-              setWeatherByPole((prev) => ({
+          if (Array.isArray(inccList) && inccList.length > 0) {
+            hits++;
+            const parsedIncc = inccList
+              .map((item) => ({
+                date: item?.data || '',
+                val: safeNum(String(item?.valor ?? '0').replace(',', '.'), 0)
+              }))
+              .filter((x) => Number.isFinite(x.val));
+
+            const parsedIgpm = Array.isArray(igpmList)
+              ? igpmList.map((item) => safeNum(String(item?.valor ?? '0').replace(',', '.'), 0))
+              : [];
+
+            if (parsedIncc.length > 0) {
+              const lastIncc = parsedIncc[parsedIncc.length - 1];
+              const accIncc12m = Number(
+                ((parsedIncc.reduce((acc, cur) => acc * (1 + cur.val / 100), 1) - 1) * 100).toFixed(2)
+              );
+              const lastIgpm = parsedIgpm.length > 0 ? parsedIgpm[parsedIgpm.length - 1] : 0.49;
+              const accIgpm12m =
+                parsedIgpm.length > 0
+                  ? Number(((parsedIgpm.reduce((acc, cur) => acc * (1 + cur / 100), 1) - 1) * 100).toFixed(2))
+                  : 5.85;
+
+              let runningCub = 2070;
+              const updatedHist = parsedIncc.map((pt, idx) => {
+                runningCub = Number((runningCub * (1 + pt.val / 100)).toFixed(2));
+                const shortDate = pt.date ? pt.date.slice(3, 10) : `M${idx + 1}`;
+                return {
+                  month: shortDate,
+                  incc: Number(pt.val.toFixed(2)),
+                  igpm: Number((parsedIgpm[idx] ?? 0.45).toFixed(2)),
+                  cub: runningCub
+                };
+              });
+
+              setMacroData((prev) => ({ ...prev, incc: Number(lastIncc.val.toFixed(2)) }));
+              setRealEstateMetrics((prev) => ({
                 ...prev,
-                [reg.id]: {
-                  tempC: Number(temp.toFixed(1)),
-                  pueDelta: Number(((temp - 22) * 0.0022).toFixed(3))
-                }
+                inccMonth: Number(lastIncc.val.toFixed(2)),
+                incc12m: accIncc12m,
+                igpmMonth: Number(lastIgpm.toFixed(2)),
+                igpm12m: accIgpm12m,
+                cubBrasilM2: runningCub,
+                refDate: lastIncc.date ? `BCB SGS • ${lastIncc.date}` : prev.refDate,
+                sourceStatus: 'API BCB SGS ONLINE',
+                history12m: updatedHist.length >= 6 ? updatedHist : prev.history12m
               }));
             }
+          }
+        } catch {
+          setRealEstateMetrics((prev) => ({
+            ...prev,
+            sourceStatus: prev.sourceStatus === 'API BCB SGS ONLINE' ? 'API BCB SGS ONLINE' : 'BASE CALIBRADA FGV/BCB'
+          }));
+        }
+
+        setProviderStatus((prev) => ({ ...prev, bcb: hits > 0 ? 'online' : 'fallback' }));
+      }
+
+      // 4. Ações B3 & FIIs via Brapi + fallback CORS
+      let equityHits = 0;
+      try {
+        const b3Tickers = 'PETR4,VALE3,ITUB4,EQTL3,EGIE3,TAEE11,VIVT3,TIMS3,HGLG11,MXRF11,KNCR11,KNRI11,XPML11,VISC11';
+        const qToken = brapiToken ? `?token=${encodeURIComponent(brapiToken)}` : '';
+        const brapi = await fetchWithCorsFallback(`https://brapi.dev/api/quote/${b3Tickers}${qToken}`, 4200);
+        if (Array.isArray(brapi?.results)) {
+          brapi.results.forEach((r) => {
+            if (r?.symbol && Number.isFinite(Number(r.regularMarketPrice))) {
+              equityHits++;
+              recordRealQuote(
+                r.symbol,
+                Number(r.regularMarketPrice),
+                safeNum(r.regularMarketChangePercent, 0),
+                'Brapi B3'
+              );
+            }
+          });
+        }
+      } catch {
+        // Continua para Yahoo Finance
+      }
+
+      // 5. Ações EUA, B3 (.SA) & Ouro via Yahoo Finance v8
+      const yahooList = [
+        ['NVDA', 'NVDA'],
+        ['AAPL', 'AAPL'],
+        ['MSFT', 'MSFT'],
+        ['EQIX', 'EQIX'],
+        ['DLR', 'DLR'],
+        ['ANET', 'ANET'],
+        ['AMT', 'AMT'],
+        ['CEG', 'CEG'],
+        ['VST', 'VST'],
+        ['VRT', 'VRT'],
+        ['GOLD', 'GC=F'],
+        ['PETR4', 'PETR4.SA'],
+        ['VALE3', 'VALE3.SA'],
+        ['ITUB4', 'ITUB4.SA'],
+        ['EQTL3', 'EQTL3.SA'],
+        ['EGIE3', 'EGIE3.SA'],
+        ['TAEE11', 'TAEE11.SA'],
+        ['VIVT3', 'VIVT3.SA'],
+        ['TIMS3', 'TIMS3.SA'],
+        ['HGLG11', 'HGLG11.SA'],
+        ['MXRF11', 'MXRF11.SA'],
+        ['KNCR11', 'KNCR11.SA'],
+        ['KNRI11', 'KNRI11.SA'],
+        ['XPML11', 'XPML11.SA'],
+        ['VISC11', 'VISC11.SA'],
+        ['PLD', 'PLD'],
+        ['O', 'O']
+      ];
+      await Promise.all(
+        yahooList.map(async ([id, sym]) => {
+          try {
+            const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1m&range=1d`;
+            const yData = await fetchWithCorsFallback(yUrl, 4200);
+            const meta = yData?.chart?.result?.[0]?.meta;
+            if (meta && Number.isFinite(Number(meta.regularMarketPrice))) {
+              const p = Number(meta.regularMarketPrice);
+              const prevClose = safeNum(meta.chartPreviousClose ?? meta.previousClose, p);
+              const pct = prevClose > 0 ? ((p - prevClose) / prevClose) * 100 : 0;
+              equityHits++;
+              recordRealQuote(id, p, pct, 'Yahoo Finance');
+            }
           } catch {
-            // Usa defaultTempC
+            // Mantém âncora real anterior
           }
         })
       );
-      setProviderStatus((prev) => ({ ...prev, meteo: meteoHits > 0 ? 'online' : 'fallback' }));
+      setProviderStatus((prev) => ({
+        ...prev,
+        equities: equityHits > 0 || Object.keys(realAnchorsRef.current).length >= 5 ? 'online' : 'fallback'
+      }));
+
+      // 6. Temperatura real dos polos via Open-Meteo API
+      if (cycle === 1 || cycle % 10 === 0) {
+        let meteoHits = 0;
+        await Promise.all(
+          DC_ENERGY_REGIONS.map(async (reg) => {
+            try {
+              const w = await fetchWithTimeout(
+                `https://api.open-meteo.com/v1/forecast?latitude=${reg.lat}&longitude=${reg.lon}&current=temperature_2m`,
+                3500
+              );
+              const temp = safeNum(w?.current?.temperature_2m, NaN);
+              if (Number.isFinite(temp)) {
+                meteoHits++;
+                setWeatherByPole((prev) => ({
+                  ...prev,
+                  [reg.id]: {
+                    tempC: Number(temp.toFixed(1)),
+                    pueDelta: Number(((temp - 22) * 0.0022).toFixed(3))
+                  }
+                }));
+              }
+            } catch {
+              // Usa defaultTempC
+            }
+          })
+        );
+        setProviderStatus((prev) => ({ ...prev, meteo: meteoHits > 0 ? 'online' : 'fallback' }));
+      }
+
+      const anchors = realAnchorsRef.current;
+      const syncedKeys = Object.keys(anchors);
+      const sampleQuotes = {};
+      ['BTC', 'USDBRL', 'NVDA', 'PETR4', 'EQIX'].forEach((k) => {
+        if (anchors[k]) sampleQuotes[k] = anchors[k];
+      });
+
+      setRealSyncStats({
+        syncedCount: syncedKeys.length,
+        totalCount: INITIAL_ASSETS.length,
+        lastRealQuotes: sampleQuotes,
+        lastSuccessAt: syncedKeys.length > 0 ? nowTime : null
+      });
+
+      setLastSyncAt(nowTime);
+    } finally {
+      isSyncingRef.current = false;
+      setIsSyncing(false);
     }
-
-    const anchors = realAnchorsRef.current;
-    const syncedKeys = Object.keys(anchors);
-    const sampleQuotes = {};
-    ['BTC', 'USDBRL', 'NVDA', 'PETR4', 'EQIX'].forEach((k) => {
-      if (anchors[k]) sampleQuotes[k] = anchors[k];
-    });
-
-    setRealSyncStats({
-      syncedCount: syncedKeys.length,
-      totalCount: INITIAL_ASSETS.length,
-      lastRealQuotes: sampleQuotes,
-      lastSuccessAt: syncedKeys.length > 0 ? nowTime : null
-    });
-
-    setLastSyncAt(nowTime);
-    isSyncingRef.current = false;
-    setIsSyncing(false);
-  }, [brapiToken]);
+  }, [brapiToken, wsConnected]);
 
   // ==========================================================================
   // LOOP MESTRE DE 2 SEGUNDOS (2000ms): COTAÇÕES, TELECOM, SUBESTAÇÕES E ALERTAS
@@ -3497,7 +3661,6 @@ function NexusGlobalTerminal() {
         ];
       });
 
-      // Telemetria Telecom 2s
       setTelecomLiveDelta((prev) => {
         const next = { ...prev };
         TELECOM_HUBS.forEach((h) => {
@@ -3511,7 +3674,6 @@ function NexusGlobalTerminal() {
         return next;
       });
 
-      // Telemetria Subestações 2s
       const ashburnLive = Number((120 + (Math.random() - 0.52) * 6).toFixed(1));
       const pecemLive = Number((880 + (Math.random() - 0.48) * 14).toFixed(1));
       const fortalezaTbpsLive = Number((412 + (Math.random() - 0.45) * 6).toFixed(1));
@@ -3522,7 +3684,6 @@ function NexusGlobalTerminal() {
       });
       setOrderBookPulse((p) => (p + 1) % 10000);
 
-      // Avaliação contínua de Alertas Inteligentes
       const fired = [];
       const nextRules = curRules.map((rule) => {
         if (!rule.active) return rule;
@@ -3644,9 +3805,6 @@ function NexusGlobalTerminal() {
     setCopilotMessages((prev) => [...prev, { role: 'user', text: q }, { role: 'assistant', text: answer }]);
   };
 
-  // ==========================================================================
-  // CÁLCULOS DE VIABILIDADE DE DATA CENTERS (ABA ENERGIA & SUBESTAÇÕES)
-  // ==========================================================================
   const activeEnergyReg = useMemo(
     () => DC_ENERGY_REGIONS.find((r) => r.id === selectedEnergyId) || DC_ENERGY_REGIONS[0],
     [selectedEnergyId]
@@ -3655,13 +3813,12 @@ function NexusGlobalTerminal() {
     () => COOLING_OPTIONS.find((c) => c.id === coolingId) || COOLING_OPTIONS[2],
     [coolingId]
   );
-
   const activeStress = useMemo(
     () => STRESS_SCENARIOS.find((s) => s.id === activeStressId) || STRESS_SCENARIOS[0],
     [activeStressId]
   );
 
-  const calcDcMetrics = useCallback(
+  const calcDcMetrics = React.useCallback(
     (reg) => {
       const wInfo = weatherByPole[reg.id] || { tempC: reg.defaultTempC, pueDelta: 0 };
       const pue = Number(Math.max(1.06, reg.baselinePue + activeCooling.pueDelta + wInfo.pueDelta).toFixed(2));
@@ -3713,9 +3870,6 @@ function NexusGlobalTerminal() {
     };
   }, [supplyDelayMonths, activeDcSim, idcRatePct]);
 
-  // ==========================================================================
-  // ORDER BOOK L2 & FLUXO INSTITUCIONAL DO ATIVO SELECIONADO (2s LIVE)
-  // ==========================================================================
   const orderBookData = useMemo(() => {
     const mid = Math.max(0.01, safeNum(selectedAsset?.price, 100));
     const step = mid >= 1000 ? 12.5 : mid >= 100 ? 0.15 : mid >= 20 ? 0.03 : 0.01;
@@ -3761,9 +3915,6 @@ function NexusGlobalTerminal() {
     return { bids, asks, maxCum, buyAggressionPct, sellAggressionPct, instNetFlowM, retailNetFlowM, spread, spreadPct };
   }, [selectedAsset, orderBookPulse]);
 
-  // ==========================================================================
-  // CÁLCULOS DO SIMULADOR QUANTITATIVO DE CARTEIRA + STRESS TEST
-  // ==========================================================================
   const quantSim = useMemo(() => {
     const sum = wStocks + wFiis + wFixed + wCrypto || 1;
     const ps = wStocks / sum;
@@ -3795,9 +3946,6 @@ function NexusGlobalTerminal() {
     };
   }, [wStocks, wFiis, wFixed, wCrypto, horizonYears, activeStress, macroData.selic]);
 
-  // ==========================================================================
-  // CÁLCULO DE PLANEJAMENTO TRIBUTÁRIO BRASIL (IR, IOF, ISENÇÕES & COME-COTAS)
-  // ==========================================================================
   const taxComparison = useMemo(() => {
     const P = Math.max(1000, safeNum(taxInvestAmount, 100000));
     const days = Math.max(1, safeNum(taxDays, 365));
@@ -3807,35 +3955,29 @@ function NexusGlobalTerminal() {
     const iofPct = calcIofPctBrazil(days);
     const irRegPct = calcRegressiveIrBrazil(days);
 
-    // 1. CDB / Tesouro Direto (IOF + Tabela Regressiva IR)
     const iofAmount = grossProfit * (iofPct / 100);
     const afterIof = grossProfit - iofAmount;
     const irRfAmount = afterIof * (irRegPct / 100);
     const netRf = afterIof - irRfAmount;
 
-    // 2. LCI / LCA / CRI / CRA / Debêntures Incentivadas (Isento de IR e IOF para PF)
     const netExemptRf = grossProfit;
     const grossUpEquivalentPct = Number(((rGross * 100) / (1 - irRegPct / 100)).toFixed(2));
 
-    // 3. FIIs & FIAGRO (Dividendos isentos de IR; consideramos 75% do retorno em proventos isentos e 25% ganho de capital tributado a 20%)
     const fiiDivProfit = grossProfit * 0.75;
     const fiiCapGain = grossProfit * 0.25;
     const fiiTax = fiiCapGain * 0.2;
     const netFii = fiiDivProfit + (fiiCapGain - fiiTax);
 
-    // 4. Ações Brasil B3 (Isenção até R$ 20.000/mês em Swing Trade; acima disso 15% Swing Trade ou 20% Day Trade)
     const isStockExempt = !taxDayTradeMode && taxMonthlyStockSales <= 20000;
     const stockTaxRate = isStockExempt ? 0 : taxDayTradeMode ? 20 : 15;
     const stockTax = grossProfit * (stockTaxRate / 100);
     const netStocksBr = grossProfit - stockTax;
 
-    // 5. Fundo Multimercado / RF Aberto (Come-cotas semestral 15% + ajuste na saída)
     const semesters = Math.floor(days / 180);
     const comeCotasDrag = semesters > 0 ? grossProfit * 0.15 * Math.min(1, semesters * 0.18) : 0;
     const fundTotalTax = Math.max(comeCotasDrag, grossProfit * (irRegPct / 100) + comeCotasDrag * 0.22);
     const netFund = Math.max(0, grossProfit - fundTotalTax);
 
-    // 6. Ativos no Exterior (Lei 14.754 — Alíquota fixa anual de 15% sobre rendimentos/ganho de capital)
     const abroadTax = grossProfit * 0.15;
     const netAbroad = grossProfit - abroadTax;
 
@@ -3926,9 +4068,6 @@ function NexusGlobalTerminal() {
     };
   }, [taxInvestAmount, taxDays, taxGrossAnnualPct, taxMonthlyStockSales, taxDayTradeMode]);
 
-  // ==========================================================================
-  // RELATÓRIO EXECUTIVO MARKDOWN
-  // ==========================================================================
   const executiveReportText = useMemo(() => {
     const lines = [
       `# RELATÓRIO EXECUTIVO INSTITUCIONAL — NEXUS GLOBAL FINANCE`,
@@ -3939,7 +4078,7 @@ function NexusGlobalTerminal() {
       lines.push(
         `## 1. PANORAMA MACROECONÔMICO`,
         `- Selic Meta: ${macroData.selic.toFixed(2)}% a.a. | CDI: ${macroData.cdi.toFixed(2)}% a.a. | IPCA 12m: ${macroData.ipca12m.toFixed(2)}%`,
-        `- Dólar Comercial: R$ ${macroData.ptax.toFixed(2)} | INCC-M Mensal: +${macroData.incc.toFixed(2)}%`,
+        `- Dólar Comercial: R$ ${macroData.ptax.toFixed(2)} | INCC-M Mensal: +${macroData.incc.toFixed(2)}% (12m: +${safeNum(realEstateMetrics.incc12m, 6.42).toFixed(2)}%)`,
         `- Foco Regional (${selectedCountry.name}): PIB ${selectedCountry.gdpGrowth}, Juros ${selectedCountry.interestRate}, ${selectedCountry.indexName} ${selectedCountry.indexValue}`,
         ``
       );
@@ -3972,7 +4111,7 @@ function NexusGlobalTerminal() {
       );
     }
     return lines.join('\n');
-  }, [reportSections, dataMode, macroData, selectedCountry, watchlist, assets, selectedHub, dcMw, activeEnergyReg, activeDcSim]);
+  }, [reportSections, dataMode, macroData, realEstateMetrics, selectedCountry, watchlist, assets, selectedHub, dcMw, activeEnergyReg, activeDcSim]);
 
   const TABS = [
     { id: 'dashboard', label: 'Gráficos ao Vivo', icon: Icons.TrendingUp },
@@ -4045,7 +4184,6 @@ function NexusGlobalTerminal() {
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
-              {/* Toggle APIs Reais 2s <-> Simulação 2s */}
               <div className="flex bg-slate-900 p-1 rounded-xl border border-slate-800">
                 <button
                   type="button"
@@ -4110,7 +4248,6 @@ function NexusGlobalTerminal() {
             </div>
           </div>
 
-          {/* Barra de Navegação Horizontal Deslizável (11 Abas) */}
           <HorizontalScrollTrack
             dragSuppressRef={topNavDragRef}
             trackClassName="flex items-center gap-1.5 bg-slate-900/90 p-1.5 rounded-xl border border-slate-800 select-none"
@@ -4145,7 +4282,7 @@ function NexusGlobalTerminal() {
         </div>
       </header>
 
-      {/* CONTEÚDO DAS 11 ABAS */}
+      {/* CONTEÚDO DAS 13 ABAS */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
         {/* ================= ABA 1: GRÁFICOS AO VIVO ================= */}
         {activeTab === 'dashboard' && (
@@ -4304,7 +4441,6 @@ function NexusGlobalTerminal() {
                   </div>
                 </div>
 
-                {/* Mini-Widget ao Vivo: Fluxo Institucional & Livro de Ofertas */}
                 <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-extrabold text-white">Fluxo Institucional & Book ({selectedAsset.ticker})</h3>
@@ -4346,7 +4482,7 @@ function NexusGlobalTerminal() {
           </>
         )}
 
-        {/* ================= NOVA ABA: ORDER BOOK L2, FLUXO & HEATMAP ================= */}
+        {/* ================= ABA 2: ORDER BOOK L2, FLUXO & HEATMAP ================= */}
         {activeTab === 'orderbook' && (
           <div className="space-y-6">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -4376,7 +4512,6 @@ function NexusGlobalTerminal() {
               </div>
             </div>
 
-            {/* Heatmap Treemap Estilo Finviz */}
             <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <h3 className="text-base font-extrabold text-white">
@@ -4448,7 +4583,6 @@ function NexusGlobalTerminal() {
               </div>
             </div>
 
-            {/* Order Book L2 & Fluxo Institucional vs Varejo */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
                 <div className="flex items-center justify-between flex-wrap gap-2 border-b border-slate-800 pb-3">
@@ -4474,7 +4608,6 @@ function NexusGlobalTerminal() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
-                  {/* Lado Comprador (BID) */}
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-[11px] font-bold text-emerald-400 px-2">
                       <span>COMPRA (BID)</span>
@@ -4504,7 +4637,6 @@ function NexusGlobalTerminal() {
                     ))}
                   </div>
 
-                  {/* Lado Vendedor (ASK) */}
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-[11px] font-bold text-rose-400 px-2">
                       <span>VENDA (ASK)</span>
@@ -4536,7 +4668,6 @@ function NexusGlobalTerminal() {
                 </div>
               </div>
 
-              {/* Fluxo Institucional vs. Varejo & Agressão */}
               <div className="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
                 <div className="space-y-4">
                   <h3 className="text-base font-extrabold text-white">Fluxo Institucional & Agressão (Tape Reading)</h3>
@@ -4574,221 +4705,202 @@ function NexusGlobalTerminal() {
                       <span className="text-[10px] text-slate-500 block mt-1">Ordens fracionárias e varejo</span>
                     </div>
                   </div>
+
+                  <div className="p-3.5 rounded-xl bg-cyan-950/25 border border-cyan-500/20 text-xs text-slate-300 space-y-1">
+                    <div className="font-bold text-cyan-300">Leitura do Algoritmo de Liquidez:</div>
+                    <p>
+                      {orderBookData.buyAggressionPct >= 54
+                        ? `Forte absorção compradora detectada em ${selectedAsset.ticker}, com ordens iceberg institucionais defendendo o suporte imediato.`
+                        : orderBookData.buyAggressionPct <= 46
+                        ? `Pressão vendedora predominante no topo do book de ${selectedAsset.ticker}; aguardando reteste da zona de liquidez.`
+                        : `Equilíbrio de microestrutura entre compradores e vendedores em ${selectedAsset.ticker}, com spread comprimido.`}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-cyan-950/25 border border-cyan-500/20 text-xs text-slate-300 leading-relaxed">
-                  <strong className="text-cyan-300">Leitura de Microestrutura:</strong>{' '}
-                  {orderBookData.instNetFlowM >= 0
-                    ? `Ordens iceberg detectadas no lado comprador de ${selectedAsset.ticker} absorvendo realizações de curto prazo e sustentando liquidez.`
-                    : `Paredes vendedoras no book de ${selectedAsset.ticker} indicam realização institucional na faixa superior de preço.`}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('dashboard')}
+                  className="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs"
+                >
+                  Ver Gráfico Técnico & RSI de {selectedAsset.ticker}
+                </button>
               </div>
             </div>
           </div>
         )}
 
-        {/* ================= ABA 2: GLOBO 3D HOLOGRÁFICO & FLUXOS ================= */}
+        {/* ================= ABA 3: GLOBO 3D & FLUXOS MACROECONÔMICOS ================= */}
         {activeTab === 'globe' && (
           <div className="space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-              <div>
-                <h2 className="text-xl font-extrabold text-white">
-                  Globo Terrestre 3D Holográfico — Economia Mundial & Fluxos Comerciais
-                </h2>
-                <p className="text-xs text-slate-400">
-                  Gire o holograma 3D com continentes detalhados ou clique em qualquer país para centralizar e analisar PIB, juros e vetores econômicos.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {GLOBAL_ECONOMIES.map((eco) => (
-                  <button
-                    key={eco.id}
-                    type="button"
-                    onClick={() => setSelectedCountry(eco)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-                      selectedCountry.id === eco.id
-                        ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg'
-                        : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700'
-                    }`}
-                  >
-                    {eco.flag} {eco.name}
-                  </button>
-                ))}
-              </div>
+            <div>
+              <h2 className="text-xl font-extrabold text-white">Globo Terrestre 3D Holográfico & Fluxos Macroeconômicos</h2>
+              <p className="text-xs text-slate-400">
+                Visualização holográfica 3D com contornos continentais, rotação 360° interativa, zoom e corredores de capital entre os principais blocos econômicos.
+              </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-              <div className="lg:col-span-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div className="lg:col-span-7">
                 <HolographicGlobe3D
-                  title="HOLOGRAMA MACRO GLOBAL • CONTINENTES 3D"
+                  title="GLOBO MACROECONÔMICO & FLUXOS DE CAPITAL 3D"
                   nodes={GLOBAL_ECONOMIES}
                   selectedNode={selectedCountry}
                   onSelectNode={setSelectedCountry}
                   arcs={[
-                    ['CHN', 'BRA', '#10b981'],
-                    ['USA', 'BRA', '#38bdf8'],
-                    ['USA', 'EUR', '#818cf8'],
-                    ['CHN', 'JPN', '#f59e0b'],
+                    ['USA', 'BRA', '#10b981'],
+                    ['USA', 'EUR', '#38bdf8'],
+                    ['EUR', 'CHN', '#818cf8'],
+                    ['CHN', 'BRA', '#f43f5e'],
+                    ['USA', 'JPN', '#f59e0b'],
                     ['EUR', 'GBR', '#c084fc']
                   ]}
                 />
               </div>
 
-              <div className="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between space-y-4">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-3 flex-wrap gap-2">
-                    <div>
-                      <h3 className="text-xl sm:text-2xl font-extrabold text-white">
-                        {selectedCountry.flag} {selectedCountry.name}
-                      </h3>
-                      <span className="text-xs text-cyan-400 font-semibold">{selectedCountry.status}</span>
-                    </div>
-                    <div className="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-right font-mono">
-                      <span className="text-[10px] text-slate-400 block">{selectedCountry.indexName}</span>
-                      <strong className="text-white text-sm">{selectedCountry.indexValue}</strong>
-                      <span className="text-emerald-400 text-xs ml-2">{selectedCountry.indexChange}</span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3 text-xs">
-                    <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
-                      <span className="text-slate-400 block">Crescimento PIB</span>
-                      <strong className="font-mono text-emerald-400 text-base">{selectedCountry.gdpGrowth}</strong>
-                    </div>
-                    <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
-                      <span className="text-slate-400 block">Taxa Básica de Juros</span>
-                      <strong className="font-mono text-cyan-300 text-sm">{selectedCountry.interestRate}</strong>
-                    </div>
-                    <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
-                      <span className="text-slate-400 block">Inflação Anual</span>
-                      <strong className="font-mono text-amber-300 text-base">{selectedCountry.inflation}</strong>
-                    </div>
-                    <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
-                      <span className="text-slate-400 block">Câmbio / Índice</span>
-                      <strong className="font-mono text-slate-200 text-sm">{selectedCountry.currency}</strong>
-                    </div>
-                  </div>
-
-                  <p className="text-sm text-slate-300 leading-relaxed">{selectedCountry.summary}</p>
-
-                  <ul className="space-y-2">
-                    {selectedCountry.highlights.map((h, i) => (
-                      <li key={i} className="text-xs bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-slate-200">
-                        • {h}
-                      </li>
-                    ))}
-                  </ul>
+              <div className="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
+                <div className="flex flex-wrap gap-1.5">
+                  {GLOBAL_ECONOMIES.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setSelectedCountry(c)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                        selectedCountry.id === c.id
+                          ? 'bg-cyan-500 text-slate-950 border-cyan-400'
+                          : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700'
+                      }`}
+                    >
+                      {c.flag} {c.name}
+                    </button>
+                  ))}
                 </div>
 
-                <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-                  <span>Projeção Ortográfica Esférica 3D • Telemetria Ativa</span>
-                  <span className="font-mono text-emerald-400">ONLINE</span>
+                <div className="pt-2 border-t border-slate-800">
+                  <div className="text-xs font-bold text-cyan-400 uppercase">{selectedCountry.status}</div>
+                  <h3 className="text-2xl font-extrabold text-white mt-0.5">
+                    {selectedCountry.flag} {selectedCountry.name}
+                  </h3>
+                  <p className="text-xs text-slate-300 mt-2 leading-relaxed">{selectedCountry.summary}</p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <span className="text-slate-400 block">Crescimento PIB</span>
+                    <strong className="font-mono text-emerald-400 text-sm">{selectedCountry.gdpGrowth}</strong>
+                  </div>
+                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <span className="text-slate-400 block">Taxa Básica Juros</span>
+                    <strong className="font-mono text-amber-300 text-sm">{selectedCountry.interestRate}</strong>
+                  </div>
+                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <span className="text-slate-400 block">Inflação Anual</span>
+                    <strong className="font-mono text-rose-300 text-sm">{selectedCountry.inflation}</strong>
+                  </div>
+                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <span className="text-slate-400 block">{selectedCountry.indexName}</span>
+                    <strong className="font-mono text-cyan-300 text-sm">
+                      {selectedCountry.indexValue} ({selectedCountry.indexChange})
+                    </strong>
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-2">
+                  <h4 className="text-xs font-bold uppercase text-slate-400">Vetores de Fluxo Institucional:</h4>
+                  {selectedCountry.highlights.map((h, i) => (
+                    <div key={i} className="text-xs text-slate-200 bg-slate-950/70 p-2.5 rounded-xl border border-slate-800/80">
+                      • {h}
+                    </div>
+                  ))}
                 </div>
               </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {[
-                {
-                  pair: '🇨🇳 China ↔ 🇧🇷 Brasil',
-                  title: 'Commodities & Balança Comercial',
-                  desc: 'Demanda asiática por minério de ferro (US$ 108,5/t), soja e petróleo impulsiona VALE3, PETR4 e o superávit externo brasileiro.'
-                },
-                {
-                  pair: '🇺🇸 EUA ↔ 🌎 Emergentes',
-                  title: 'Juros do Fed & Fluxo Estrangeiro',
-                  desc: 'Trajetória dos Treasuries 10Y (4,15%) e índice DXY (104,2) dita o apetite global por ativos de risco e moedas emergentes.'
-                },
-                {
-                  pair: '🇧🇷 Brasil Macro (Selic × Dólar × B3)',
-                  title: 'Carrego de Juros Reais',
-                  desc: `Diferencial entre Selic (${macroData.selic.toFixed(2)}%) e Fed Funds atrai capital institucional para renda fixa e ações descontadas.`
-                }
-              ].map((v, i) => (
-                <div key={i} className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2">
-                  <div className="font-extrabold text-sm text-white">{v.pair}</div>
-                  <div className="text-xs font-bold text-cyan-400">{v.title}</div>
-                  <p className="text-xs text-slate-300 leading-relaxed">{v.desc}</p>
-                </div>
-              ))}
             </div>
           </div>
         )}
 
-        {/* ================= ABA 3: CALENDÁRIO & BCs ================= */}
+        {/* ================= ABA 4: CALENDÁRIO ECONÔMICO & BANCOS CENTRAIS ================= */}
         {activeTab === 'calendar' && (
           <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-extrabold text-white">Calendário Econômico & Decisões de Bancos Centrais</h2>
+                <p className="text-xs text-slate-400">Monitoramento sincronizado de Fed (FOMC), BCB (Copom), BCE, PBoC e indicadores de inflação/atividade.</p>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {['Todos', 'Brasil', 'EUA', 'Europa', 'Ásia'].map((reg) => (
+                  <button
+                    key={reg}
+                    type="button"
+                    onClick={() => setCalendarFilter(reg)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border ${
+                      calendarFilter === reg
+                        ? 'bg-cyan-500 text-slate-950 border-cyan-400'
+                        : 'bg-slate-900 text-slate-300 border-slate-800'
+                    }`}
+                  >
+                    {reg}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
-                { flag: '🇧🇷', bank: 'BCB — COPOM (Brasil)', rate: `${macroData.selic.toFixed(2)}% a.a.`, prob: '68% +0,25 p.p. • 32% Manutenção' },
-                { flag: '🇺🇸', bank: 'Fed — FOMC (EUA)', rate: '4,25% - 4,50%', prob: '76% Corte -0,25 p.p. • 24% Manutenção' },
-                { flag: '🇪🇺', bank: 'BCE — Zona do Euro', rate: '3,00% a.a.', prob: '84% Corte -0,25 p.p.' },
-                { flag: '🇨🇳', bank: 'PBoC — China (LPR 1A)', rate: '3,10% a.a.', prob: '60% Estímulo RRR' }
-              ].map((cb, i) => (
-                <div key={i} className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-2xl">{cb.flag}</span>
-                    <span className="font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                      {cb.rate}
-                    </span>
-                  </div>
-                  <div className="font-bold text-sm text-white">{cb.bank}</div>
-                  <div className="text-xs text-emerald-400 bg-slate-950 p-2 rounded-lg border border-slate-800">{cb.prob}</div>
+                { bc: 'BCB • COPOM', rate: `${macroData.selic.toFixed(2)}% a.a.`, bias: 'Vigilância Fiscal', next: 'Próxima Reunião: 45 dias' },
+                { bc: 'FED • FOMC', rate: '4,25% - 4,50%', bias: 'Corte Gradual', next: 'Dot Plot: -50 bps em 12m' },
+                { bc: 'BCE • EUROZONA', rate: '3,00% a.a.', bias: 'Afrouxamento', next: 'HICP próximo à meta de 2%' },
+                { bc: 'PBoC • CHINA', rate: '3,10% (LPR 1A)', bias: 'Estímulo Pró-Crescimento', next: 'Injeção de liquidez no crédito' }
+              ].map((item, i) => (
+                <div key={i} className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+                  <span className="text-[11px] font-mono font-bold text-cyan-400">{item.bc}</span>
+                  <div className="text-xl font-extrabold font-mono text-white">{item.rate}</div>
+                  <div className="text-xs font-semibold text-emerald-400">{item.bias}</div>
+                  <div className="text-[11px] text-slate-400">{item.next}</div>
                 </div>
               ))}
             </div>
 
-            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <h3 className="text-base font-extrabold text-white">Calendário Econômico & Surprise Factor</h3>
-                <div className="flex gap-1.5">
-                  {['Todos', 'Brasil', 'EUA', 'China'].map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => setCalendarFilter(r)}
-                      className={`px-3 py-1 rounded-lg text-xs font-bold ${
-                        calendarFilter === r ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'
-                      }`}
-                    >
-                      {r}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
+            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse min-w-[640px] text-xs">
+                <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
-                      <th className="py-2 px-3">Horário</th>
-                      <th className="py-2 px-3">País</th>
-                      <th className="py-2 px-3">Indicador</th>
-                      <th className="py-2 px-3">Anterior</th>
-                      <th className="py-2 px-3">Consenso</th>
-                      <th className="py-2 px-3">Atual</th>
-                      <th className="py-2 px-3">Impacto nos Ativos</th>
+                    <tr className="bg-slate-950 border-b border-slate-800 text-slate-400 font-mono uppercase text-[11px]">
+                      <th className="p-3.5">Horário</th>
+                      <th className="p-3.5">Região</th>
+                      <th className="p-3.5">Indicador / Evento</th>
+                      <th className="p-3.5">Impacto</th>
+                      <th className="p-3.5">Projeção</th>
+                      <th className="p-3.5">Anterior</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/70">
                     {[
-                      { time: '08:25', country: 'Brasil', flag: '🇧🇷', name: 'Boletim Focus (BCB)', prev: '4,42%', cons: '4,45%', act: '4,45%', impact: 'DI Jan/28 estável em 13,18%' },
-                      { time: '10:30', country: 'EUA', flag: '🇺🇸', name: 'Non-Farm Payrolls', prev: '182k', cons: '190k', act: '174k', impact: 'Treasury 10Y recuou -6 bps; S&P 500 subiu' },
-                      { time: '22:30', country: 'China', flag: '🇨🇳', name: 'Importação de Minério', prev: 'US$ 95,7B', cons: 'US$ 93,2B', act: 'US$ 97,4B', impact: 'Minério +1,9% em Dalian; positivo para VALE3' },
-                      { time: '18:30', country: 'Brasil', flag: '🇧🇷', name: 'Decisão COPOM (Selic)', prev: '12,25%', cons: '12,50%', act: 'Aguardando', impact: 'Gatilho direto para Dólar, IFIX e Bancos' }
+                      { time: '09:00', reg: 'Brasil', ev: 'IPCA-15 / Inflação Mensal (IBGE)', imp: 'ALTO', proj: '+0,42%', prev: '+0,38%' },
+                      { time: '10:30', reg: 'EUA', ev: 'Core PCE Price Index (Inflação Fed)', imp: 'ALTO', proj: '+2,6% a.a.', prev: '+2,7% a.a.' },
+                      { time: '11:00', reg: 'Europa', ev: 'PMI Composto Eurozona (S&P Global)', imp: 'MÉDIO', proj: '50,4 pts', prev: '49,8 pts' },
+                      { time: '14:30', reg: 'Brasil', ev: 'Fluxo Cambial Semanal (Banco Central)', imp: 'MÉDIO', proj: '+US$ 1,2B', prev: '+US$ 0,8B' },
+                      { time: '16:00', reg: 'EUA', ev: 'Decisão Taxa de Juros FOMC & Coletiva', imp: 'ALTO', proj: '4,25%-4,50%', prev: '4,50%-4,75%' },
+                      { time: '22:30', reg: 'Ásia', ev: 'Produção Industrial & Vendas Varejo China', imp: 'ALTO', proj: '+5,4% a.a.', prev: '+5,1% a.a.' }
                     ]
-                      .filter((ev) => calendarFilter === 'Todos' || ev.country === calendarFilter)
-                      .map((ev, i) => (
-                        <tr key={i} className="hover:bg-slate-800/40">
-                          <td className="py-3 px-3 font-mono text-slate-300">{ev.time}</td>
-                          <td className="py-3 px-3 font-bold text-white">
-                            {ev.flag} {ev.country}
+                      .filter((r) => calendarFilter === 'Todos' || r.reg === calendarFilter)
+                      .map((r, idx) => (
+                        <tr key={idx} className="hover:bg-slate-800/40">
+                          <td className="p-3.5 font-mono font-bold text-cyan-300">{r.time}</td>
+                          <td className="p-3.5 font-semibold text-white">{r.reg}</td>
+                          <td className="p-3.5 text-slate-200">{r.ev}</td>
+                          <td className="p-3.5">
+                            <span
+                              className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                                r.imp === 'ALTO'
+                                  ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                                  : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                              }`}
+                            >
+                              {r.imp}
+                            </span>
                           </td>
-                          <td className="py-3 px-3 font-bold text-slate-100">{ev.name}</td>
-                          <td className="py-3 px-3 font-mono text-slate-400">{ev.prev}</td>
-                          <td className="py-3 px-3 font-mono text-slate-300">{ev.cons}</td>
-                          <td className="py-3 px-3 font-mono font-bold text-emerald-400">{ev.act}</td>
-                          <td className="py-3 px-3 text-slate-300">{ev.impact}</td>
+                          <td className="p-3.5 font-mono font-bold text-emerald-400">{r.proj}</td>
+                          <td className="p-3.5 font-mono text-slate-400">{r.prev}</td>
                         </tr>
                       ))}
                   </tbody>
@@ -4798,171 +4910,445 @@ function NexusGlobalTerminal() {
           </div>
         )}
 
-        {/* ================= ABA 4: IMOBILIÁRIO & INCC ================= */}
-        {/* ================= ABA 5: CURVA DE JUROS, SIMULADOR & STRESS TEST ================= */}
-        {activeTab === 'yields' && (
-          <div className="space-y-6">
-            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <div>
-                  <h2 className="text-lg font-extrabold text-white">Curva de Juros Futuros & Risco Soberano (CDS 5Y)</h2>
-                  <p className="text-xs text-slate-400">Estrutura a termo dos vértices futuros no Brasil e nos EUA.</p>
-                </div>
-                <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
-                  <button
-                    type="button"
-                    onClick={() => setCurveCountry('brazil')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
-                      curveCountry === 'brazil' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'
-                    }`}
-                  >
-                    🇧🇷 Curva DI Brasil (CDS {activeStress.id === 'selic15' ? '194' : '148'} pts)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCurveCountry('usa')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
-                      curveCountry === 'usa' ? 'bg-cyan-500 text-slate-950' : 'text-slate-400'
-                    }`}
-                  >
-                    🇺🇸 Treasuries EUA (CDS 34 pts)
-                  </button>
-                </div>
-              </div>
+        {/* ================= ABA 5: IMOBILIÁRIO, INCC-M & FIIS/REITS ================= */}
+        {activeTab === 'realestate' && (() => {
+          const inccMonthSafe = safeNum(realEstateMetrics?.inccMonth, safeNum(macroData?.incc, 0.58));
+          const incc12mSafe = safeNum(realEstateMetrics?.incc12m, 6.42);
+          const igpmMonthSafe = safeNum(realEstateMetrics?.igpmMonth, 0.49);
+          const igpm12mSafe = safeNum(realEstateMetrics?.igpm12m, 5.85);
+          const cubSafe = safeNum(realEstateMetrics?.cubBrasilM2, 2184.5);
+          const avgCapRateSafe = safeNum(realEstateMetrics?.avgCapRateFii, 9.45);
+          const avgVacancySafe = safeNum(realEstateMetrics?.avgVacancyPct, 8.2);
+          const histList = Array.isArray(realEstateMetrics?.history12m) && realEstateMetrics.history12m.length > 0
+            ? realEstateMetrics.history12m
+            : [{ month: 'Atual', incc: inccMonthSafe, igpm: igpmMonthSafe, cub: cubSafe }];
 
-              {(() => {
-                const dShift = activeStress.selicDelta;
-                const pts =
-                  curveCountry === 'brazil'
-                    ? [
-                        { m: 'Selic', r: macroData.selic + dShift },
-                        { m: 'DI 27', r: 12.85 + dShift * 0.9 },
-                        { m: 'DI 28', r: 13.18 + dShift * 0.85 },
-                        { m: 'DI 29', r: 13.34 + dShift * 0.8 },
-                        { m: 'DI 31', r: 13.42 + dShift * 0.75 },
-                        { m: 'DI 35', r: 13.48 + dShift * 0.7 }
-                      ]
-                    : [
-                        { m: 'Fed', r: 4.38 + (activeStress.id === 'us_recession' ? -1.25 : 0) },
-                        { m: 'UST 2Y', r: 3.98 + (activeStress.id === 'us_recession' ? -1.15 : 0) },
-                        { m: 'UST 5Y', r: 4.04 + (activeStress.id === 'us_recession' ? -1.05 : 0) },
-                        { m: 'UST 10Y', r: 4.15 + (activeStress.id === 'us_recession' ? -1.25 : 0) },
-                        { m: 'UST 20Y', r: 4.42 + (activeStress.id === 'us_recession' ? -0.95 : 0) },
-                        { m: 'UST 30Y', r: 4.39 + (activeStress.id === 'us_recession' ? -0.9 : 0) }
-                      ];
-                const minR = Math.min(...pts.map((p) => p.r)) - 0.3;
-                const maxR = Math.max(...pts.map((p) => p.r)) + 0.3;
-                const getCx = (i) => 50 + (i / (pts.length - 1)) * 620;
-                const getCy = (r) => 170 - ((r - minR) / (maxR - minR || 1)) * 130;
-                const path = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${getCx(i)} ${getCy(p.r)}`).join(' ');
-                return (
-                  <div className="bg-slate-950 rounded-xl border border-slate-800 p-3">
-                    <svg viewBox="0 0 720 205" className="w-full h-52">
-                      <path d={path} fill="none" stroke="#22d3ee" strokeWidth="3" strokeLinecap="round" />
-                      {pts.map((p, i) => (
-                        <g key={i}>
-                          <circle cx={getCx(i)} cy={getCy(p.r)} r="5.5" fill="#10b981" stroke="#020617" strokeWidth="2" />
-                          <text x={getCx(i)} y={getCy(p.r) - 11} textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="bold" fontFamily="monospace">
-                            {p.r.toFixed(2)}%
-                          </text>
-                          <text x={getCx(i)} y="192" textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="monospace">
-                            {p.m}
-                          </text>
-                        </g>
-                      ))}
-                    </svg>
+          const maxBarVal = Math.max(
+            0.8,
+            ...histList.map((h) => Math.max(safeNum(h?.incc, 0), safeNum(h?.igpm, 0)))
+          );
+
+          // Cálculo do Simulador de Reajuste de Obra / Saldo Devedor pelo INCC-M
+          const bal = Math.max(10000, safeNum(inccSimBalance, 380000));
+          const months = Math.max(1, Math.min(60, safeNum(inccSimMonths, 24)));
+          const spreadAnnual = Math.max(0, Math.min(18, safeNum(inccSimSpreadPct, 0)));
+          const monthlyInccRate = inccMonthSafe / 100;
+          const monthlySpreadRate = Math.pow(1 + spreadAnnual / 100, 1 / 12) - 1;
+          const totalMonthlyRate = (1 + monthlyInccRate) * (1 + monthlySpreadRate) - 1;
+          const projectedBalance = bal * Math.pow(1 + totalMonthlyRate, months);
+          const totalInccCorrection = projectedBalance - bal;
+          const totalCorrectionPct = bal > 0 ? (totalInccCorrection / bal) * 100 : 0;
+
+          const fiiAndReitAssets = assets.filter((a) => {
+            if (a.category !== 'fiis') return false;
+            if (realEstateFilter === 'b3') return a.currency === 'R$';
+            if (realEstateFilter === 'reits') return a.currency === 'US$';
+            return true;
+          });
+
+          return (
+            <div className="space-y-6">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-xl font-extrabold text-white">
+                      Mercado Imobiliário, Índice INCC-M (FGV/BCB), CUB & FIIs/REITs ao Vivo
+                    </h2>
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/40">
+                      {realEstateMetrics?.sourceStatus || 'BCB SGS • SÉRIE 192 & 189'}
+                    </span>
                   </div>
-                );
-              })()}
-            </div>
-
-            {/* Gestão de Risco & Stress Test de Cenários ("E se...?") */}
-            <div className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-5 space-y-4">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
-                <div>
-                  <h3 className="text-base font-extrabold text-white flex items-center gap-2">
-                    <Icons.Shield size={18} className="text-amber-400" />
-                    <span>Gestão de Risco & Stress Test de Cenários Macro ("E se...?")</span>
-                  </h3>
-                  <p className="text-xs text-slate-400">
-                    Simule choques simultâneos de juros, câmbio, energia e IA sobre a carteira, curva DI e Data Centers.
+                  <p className="text-xs text-slate-400 mt-1">
+                    Acompanhamento em tempo real do INCC-M (Índice Nacional de Custo da Construção), IGP-M de contratos, CUB/m² e cotação dos principais FIIs B3 e REITs globais.
                   </p>
                 </div>
-                <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">
-                  {activeStress.badge}
-                </span>
-              </div>
 
-              <div className="flex flex-wrap gap-2">
-                {STRESS_SCENARIOS.map((sc) => (
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-mono text-slate-400">{realEstateMetrics?.refDate}</span>
                   <button
-                    key={sc.id}
                     type="button"
-                    onClick={() => setActiveStressId(sc.id)}
-                    className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
-                      activeStressId === sc.id
-                        ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-lg'
-                        : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700'
-                    }`}
+                    onClick={syncAllRealApis}
+                    disabled={isSyncing}
+                    className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-cyan-300 inline-flex items-center gap-1.5"
                   >
-                    {sc.name}
+                    <Icons.Refresh size={13} className={isSyncing ? 'animate-spin' : ''} />
+                    <span>Sincronizar INCC</span>
                   </button>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono">
-                <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
-                  <span className="text-slate-400 block text-[11px]">Choque Imediato Carteira</span>
-                  <strong className={`text-lg ${Number(quantSim.stressImpactPct) >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                    {Number(quantSim.stressImpactPct) >= 0 ? '+' : ''}
-                    {quantSim.stressImpactPct}% ({quantSim.stressedCapital})
-                  </strong>
-                </div>
-                <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
-                  <span className="text-slate-400 block text-[11px]">VaR (95%) / Drawdown Máx.</span>
-                  <strong className="text-base text-rose-300">
-                    -{activeStress.var95}% / {activeStress.maxDd}%
-                  </strong>
-                </div>
-                <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
-                  <span className="text-slate-400 block text-[11px]">Selic & Câmbio Estressados</span>
-                  <strong className="text-base text-cyan-300">
-                    {quantSim.stressedSelic}% • R$ {activeStress.usdTarget.toFixed(2)}
-                  </strong>
-                </div>
-                <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
-                  <span className="text-slate-400 block text-[11px]">Impacto YoC Data Centers</span>
-                  <strong className="text-base text-amber-300">
-                    {activeDcSim.yocPct}% a.a. (Tarifa {activeStress.tariffDeltaPct >= 0 ? '+' : ''}
-                    {activeStress.tariffDeltaPct}%)
-                  </strong>
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 text-xs text-slate-300 space-y-1">
-                <div>
-                  <strong className="text-white">Dinâmica do Cenário:</strong> {activeStress.desc}
+              {/* 4 CARDS PRINCIPAIS DE INDICADORES IMOBILIÁRIOS */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="bg-slate-900/90 border border-indigo-500/40 rounded-2xl p-4 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-mono font-bold text-indigo-300">INCC-M (FGV / BCB 192)</span>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300">OBRAS</span>
+                  </div>
+                  <div className="text-2xl font-extrabold font-mono text-white">+{inccMonthSafe.toFixed(2)}% / mês</div>
+                  <div className="text-xs font-mono text-emerald-400">Acumulado 12m: +{incc12mSafe.toFixed(2)}%</div>
+                  <p className="text-[11px] text-slate-400">Indexador oficial de saldos devedores na planta e custos de insumos/mão de obra.</p>
                 </div>
-                <div>
-                  <strong className="text-emerald-400">Estratégia de Proteção (Hedge):</strong> {activeStress.hedgeAdvice}
+
+                <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-mono font-bold text-cyan-400">IGP-M (FGV / BCB 189)</span>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">ALUGUÉIS</span>
+                  </div>
+                  <div className="text-2xl font-extrabold font-mono text-white">+{igpmMonthSafe.toFixed(2)}% / mês</div>
+                  <div className="text-xs font-mono text-cyan-300">Acumulado 12m: +{igpm12mSafe.toFixed(2)}%</div>
+                  <p className="text-[11px] text-slate-400">Referência para reajustes de contratos comerciais, shoppings e galpões logísticos.</p>
+                </div>
+
+                <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-mono font-bold text-amber-300">CUB MÉDIO BRASIL (R8-N)</span>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">SINDUSCON</span>
+                  </div>
+                  <div className="text-2xl font-extrabold font-mono text-white">
+                    R$ {cubSafe.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/m²
+                  </div>
+                  <div className="text-xs font-mono text-amber-300">Custo Unitário Básico • Padrão Normal</div>
+                  <p className="text-[11px] text-slate-400">Parâmetro de viabilidade para incorporações residenciais e galpões industriais.</p>
+                </div>
+
+                <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-mono font-bold text-emerald-400">CAP RATE & VACÂNCIA IFIX</span>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">TIJOLO AAA</span>
+                  </div>
+                  <div className="text-2xl font-extrabold font-mono text-emerald-400">{avgCapRateSafe.toFixed(2)}% a.a.</div>
+                  <div className="text-xs font-mono text-slate-300">Vacância Física Média: {avgVacancySafe.toFixed(1)}%</div>
+                  <p className="text-[11px] text-slate-400">Spread atrativo contra NTN-B com dividendos mensais isentos de IR para PF.</p>
+                </div>
+              </div>
+
+              {/* GRÁFICO EVOLUÇÃO 12 MESES INCC-M vs IGP-M + SIMULADOR DE CORREÇÃO DE OBRA */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div className="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <div>
+                      <h3 className="text-base font-extrabold text-white">
+                        Trajetória Mensal (12 Meses): INCC-M vs. IGP-M
+                      </h3>
+                      <p className="text-xs text-slate-400">
+                        Comparativo percentual mês a mês dos principais indexadores da cadeia imobiliária brasileira.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3 text-xs font-mono">
+                      <span className="inline-flex items-center gap-1.5 text-indigo-300">
+                        <span className="w-2.5 h-2.5 rounded-sm bg-indigo-400" /> INCC-M
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-cyan-300">
+                        <span className="w-2.5 h-2.5 rounded-sm bg-cyan-400" /> IGP-M
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="bg-slate-950/90 border border-slate-800 rounded-xl p-4">
+                    <div className="grid grid-cols-12 gap-1.5 sm:gap-2 items-end h-48 pt-6">
+                      {histList.slice(-12).map((pt, idx) => {
+                        const vIncc = Math.max(0.05, safeNum(pt?.incc, 0.4));
+                        const vIgpm = Math.max(0.05, safeNum(pt?.igpm, 0.35));
+                        const hInccPct = Math.min(100, Math.round((vIncc / maxBarVal) * 100));
+                        const hIgpmPct = Math.min(100, Math.round((vIgpm / maxBarVal) * 100));
+                        return (
+                          <div key={idx} className="flex flex-col items-center h-full justify-end gap-1 group">
+                            <div className="text-[9px] font-mono text-indigo-300 opacity-85 group-hover:opacity-100">
+                              {vIncc.toFixed(2)}%
+                            </div>
+                            <div className="w-full flex items-end justify-center gap-0.5 sm:gap-1 h-32">
+                              <div
+                                title={`INCC-M (${pt?.month}): +${vIncc.toFixed(2)}%`}
+                                className="w-2 sm:w-3 rounded-t bg-gradient-to-t from-indigo-600 to-indigo-400 transition-all"
+                                style={{ height: `${Math.max(10, hInccPct)}%` }}
+                              />
+                              <div
+                                title={`IGP-M (${pt?.month}): +${vIgpm.toFixed(2)}%`}
+                                className="w-2 sm:w-3 rounded-t bg-gradient-to-t from-cyan-600 to-cyan-400 transition-all"
+                                style={{ height: `${Math.max(10, hIgpmPct)}%` }}
+                              />
+                            </div>
+                            <span className="text-[9px] sm:text-[10px] font-mono text-slate-400 truncate max-w-full">
+                              {pt?.month || `M${idx + 1}`}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2.5 text-xs font-mono">
+                    <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                      <span className="text-slate-400 block text-[10px]">Média Mensal INCC</span>
+                      <strong className="text-indigo-300">+{(incc12mSafe / 12).toFixed(2)}% / mês</strong>
+                    </div>
+                    <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                      <span className="text-slate-400 block text-[10px]">Spread INCC vs IPCA</span>
+                      <strong className={incc12mSafe >= macroData.ipca12m ? 'text-amber-300' : 'text-emerald-400'}>
+                        {incc12mSafe - macroData.ipca12m >= 0 ? '+' : ''}
+                        {(incc12mSafe - macroData.ipca12m).toFixed(2)} p.p.
+                      </strong>
+                    </div>
+                    <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                      <span className="text-slate-400 block text-[10px]">Impacto Custo Obra</span>
+                      <strong className="text-white">
+                        {incc12mSafe > 7 ? 'Pressão Alta' : incc12mSafe > 5 ? 'Moderado' : 'Controlado'}
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+
+                {/* SIMULADOR INTERATIVO DE REAJUSTE PELO INCC-M */}
+                <div className="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+                  <div>
+                    <h3 className="text-base font-extrabold text-white">
+                      Simulador de Correção de Obra & Saldo Devedor (INCC-M)
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Projete o impacto do INCC-M atual (+{inccMonthSafe.toFixed(2)}%/mês) sobre parcelas na planta ou orçamento de construção.
+                    </p>
+                  </div>
+
+                  <div className="space-y-3 text-xs">
+                    <div>
+                      <div className="flex justify-between font-mono mb-1">
+                        <span className="text-slate-300">Saldo Devedor / Orçamento Base:</span>
+                        <strong className="text-cyan-300">
+                          {bal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })}
+                        </strong>
+                      </div>
+                      <input
+                        type="range"
+                        min="50000"
+                        max="3000000"
+                        step="10000"
+                        value={bal}
+                        onChange={(e) => setInccSimBalance(Number(e.target.value))}
+                        className="w-full accent-cyan-400"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between font-mono mb-1">
+                        <span className="text-slate-300">Prazo até Entrega das Chaves:</span>
+                        <strong className="text-indigo-300">{months} meses</strong>
+                      </div>
+                      <input
+                        type="range"
+                        min="3"
+                        max="48"
+                        step="1"
+                        value={months}
+                        onChange={(e) => setInccSimMonths(Number(e.target.value))}
+                        className="w-full accent-indigo-400"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between font-mono mb-1">
+                        <span className="text-slate-300">Juros Contratuais Adicionais (a.a.):</span>
+                        <strong className="text-amber-300">{spreadAnnual.toFixed(1)}% a.a.</strong>
+                      </div>
+                      <input
+                        type="range"
+                        min="0"
+                        max="12"
+                        step="0.5"
+                        value={spreadAnnual}
+                        onChange={(e) => setInccSimSpreadPct(Number(e.target.value))}
+                        className="w-full accent-amber-400"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-slate-950 border border-indigo-500/30 space-y-2.5 font-mono">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-slate-400">Correção Acumulada no Prazo:</span>
+                      <strong className="text-amber-300">
+                        +{totalInccCorrection.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })} (+
+                        {totalCorrectionPct.toFixed(1)}%)
+                      </strong>
+                    </div>
+                    <div className="flex justify-between text-sm pt-2 border-t border-slate-800">
+                      <span className="text-slate-200 font-bold">Saldo Final Projetado:</span>
+                      <strong className="text-emerald-400 text-base">
+                        {projectedBalance.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-emerald-950/25 border border-emerald-500/25 text-xs text-slate-300">
+                    <strong className="text-emerald-300">Estratégia de Hedge Imobiliário:</strong> Manter reserva de obra aplicada em FIIs de Papel CDI (como <span className="font-mono text-white">KNCR11</span>) ou Tesouro Selic neutraliza a correção mensal do INCC-M com liquidez e isenção fiscal nos dividendos.
+                  </div>
+                </div>
+              </div>
+
+              {/* PAINEL DE FIIS B3 & REITS GLOBAIS EM TEMPO REAL */}
+              <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-base font-extrabold text-white">
+                      Monitor de FIIs B3 & REITs Globais ao Vivo (Ciclo 2s)
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Clique em qualquer fundo imobiliário para abrir o gráfico técnico completo com SMA 9/21, RSI (14) e fundamentos.
+                    </p>
+                  </div>
+
+                  <div className="flex gap-1.5">
+                    {[
+                      { id: 'all', label: 'Todos (8)' },
+                      { id: 'b3', label: 'FIIs Brasil (B3)' },
+                      { id: 'reits', label: 'REITs EUA (US$)' }
+                    ].map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setRealEstateFilter(f.id)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                          realEstateFilter === f.id
+                            ? 'bg-cyan-500 text-slate-950 border-cyan-400'
+                            : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700'
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                  {fiiAndReitAssets.map((fii) => {
+                    const up = fii.changePct >= 0;
+                    return (
+                      <div
+                        key={fii.id}
+                        onClick={() => {
+                          setSelectedAssetId(fii.id);
+                          setActiveTab('dashboard');
+                        }}
+                        className="cursor-pointer bg-slate-950/90 hover:bg-slate-900 border border-slate-800 hover:border-cyan-500/50 rounded-2xl p-4 space-y-2.5 transition-all"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 font-mono font-extrabold text-xs text-cyan-400">
+                            {fii.ticker}
+                          </span>
+                          <span className={`font-mono text-xs font-bold ${up ? 'text-emerald-400' : 'text-rose-400'}`}>
+                            {up ? '+' : ''}
+                            {fii.changePct.toFixed(2)}%
+                          </span>
+                        </div>
+                        <div className="text-xs font-semibold text-white truncate">{fii.name}</div>
+                        <div className="font-mono text-lg font-extrabold text-white">
+                          {fii.currency} {fii.price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </div>
+                        <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-800/80 text-[11px] font-mono">
+                          <div>
+                            <span className="text-slate-500 block">{fii.fundamentals?.[0]?.label || 'P/VP'}</span>
+                            <strong className="text-slate-200">{fii.fundamentals?.[0]?.value || '--'}</strong>
+                          </div>
+                          <div>
+                            <span className="text-slate-500 block">{fii.fundamentals?.[4]?.label || 'DY 12m'}</span>
+                            <strong className="text-emerald-400">{fii.fundamentals?.[4]?.value || '--'}</strong>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>
+          );
+        })()}
 
-            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
-              <h3 className="text-base font-extrabold text-white">Simulador Quantitativo de Carteira (Base R$ 100.000)</h3>
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                <div className="lg:col-span-6 space-y-3">
+        {/* ================= ABA 6: CURVA DE JUROS & STRESS TEST MACRO ================= */}
+        {activeTab === 'yields' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-extrabold text-white">
+                  Curva de Juros (ETTJ), Otimizador & Stress Test Macroeconômico
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Comparação entre a curva DI Futuro (Brasil) e US Treasuries, alocação quantitativa e simulação de choques extremos.
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCurveCountry('brazil')}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold border ${
+                    curveCountry === 'brazil'
+                      ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                      : 'bg-slate-900 text-slate-300 border-slate-800'
+                  }`}
+                >
+                  🇧🇷 Brasil (DI / IPCA+)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCurveCountry('usa')}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold border ${
+                    curveCountry === 'usa'
+                      ? 'bg-cyan-500 text-slate-950 border-cyan-400'
+                      : 'bg-slate-900 text-slate-300 border-slate-800'
+                  }`}
+                >
+                  🇺🇸 EUA (US Treasuries)
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <h3 className="text-base font-extrabold text-white">
+                  {curveCountry === 'brazil' ? 'Estrutura a Termo DI Futuro & Juro Real (Brasil)' : 'Curva Soberana US Treasuries (EUA)'}
+                </h3>
+                <div className="space-y-2.5">
+                  {(curveCountry === 'brazil'
+                    ? [
+                        { tenor: '6 Meses (DI1)', rate: `${(macroData.selic + 0.35).toFixed(2)}%`, real: '7,60%' },
+                        { tenor: '1 Ano (DI1)', rate: `${(macroData.selic + 0.85).toFixed(2)}%`, real: '7,95%' },
+                        { tenor: '3 Anos (DI1)', rate: `${(macroData.selic + 1.15).toFixed(2)}%`, real: '7,20%' },
+                        { tenor: '5 Anos (NTN-B)', rate: '13,10%', real: '6,92%' },
+                        { tenor: '10 Anos (IPCA+ 2035)', rate: '12,95%', real: '6,84%' }
+                      ]
+                    : [
+                        { tenor: '3 Meses (T-Bill)', rate: '4,38%', real: '1,88%' },
+                        { tenor: '2 Anos (US2Y)', rate: '4,08%', real: '1,62%' },
+                        { tenor: '5 Anos (US5Y)', rate: '4,04%', real: '1,70%' },
+                        { tenor: '10 Anos (US10Y)', rate: '4,16%', real: '1,82%' },
+                        { tenor: '30 Anos (US30Y)', rate: '4,39%', real: '2,04%' }
+                      ]
+                  ).map((pt, i) => (
+                    <div key={i} className="flex items-center justify-between bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs">
+                      <span className="font-bold text-slate-200">{pt.tenor}</span>
+                      <div className="flex items-center gap-4 font-mono">
+                        <span className="text-cyan-300 font-bold">Nominal: {pt.rate}</span>
+                        <span className="text-emerald-400 font-bold">Real: {pt.real}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-extrabold text-white">Simulador Quantitativo de Carteira</h3>
+                  <span className="text-xs font-mono text-cyan-400">Horizonte: {horizonYears} anos</span>
+                </div>
+
+                <div className="space-y-2.5 text-xs">
                   {[
-                    { label: 'Ações Globais & B3', val: wStocks, set: setWStocks },
-                    { label: 'Fundos Imobiliários & REITs', val: wFiis, set: setWFiis },
-                    { label: 'Renda Fixa & Tesouro IPCA+', val: wFixed, set: setWFixed },
-                    { label: 'Ouro & Criptoativos', val: wCrypto, set: setWCrypto }
-                  ].map((s, i) => (
-                    <div key={i}>
-                      <div className="flex justify-between text-xs mb-1">
-                        <span className="text-slate-200">{s.label}</span>
-                        <span className="font-mono text-cyan-300 font-bold">{s.val} pts</span>
+                    { label: 'Ações Globais & IA', val: wStocks, set: setWStocks, color: 'accent-cyan-400' },
+                    { label: 'FIIs & REITs (Data Centers)', val: wFiis, set: setWFiis, color: 'accent-emerald-400' },
+                    { label: 'Renda Fixa (IPCA+ / Selic)', val: wFixed, set: setWFixed, color: 'accent-amber-400' },
+                    { label: 'Cripto & Ouro', val: wCrypto, set: setWCrypto, color: 'accent-violet-400' }
+                  ].map((s, idx) => (
+                    <div key={idx}>
+                      <div className="flex justify-between font-mono mb-1">
+                        <span className="text-slate-300">{s.label}</span>
+                        <strong className="text-white">{s.val}%</strong>
                       </div>
                       <input
                         type="range"
@@ -4970,172 +5356,231 @@ function NexusGlobalTerminal() {
                         max="100"
                         value={s.val}
                         onChange={(e) => s.set(Number(e.target.value))}
-                        className="w-full h-2 bg-slate-800 rounded-lg cursor-pointer accent-cyan-400"
+                        className={`w-full ${s.color}`}
                       />
                     </div>
                   ))}
-                  <div className="flex items-center justify-between pt-2">
-                    <span className="text-xs text-slate-300">Horizonte:</span>
-                    <div className="flex gap-1.5">
-                      {[1, 3, 5, 10].map((y) => (
-                        <button
-                          key={y}
-                          type="button"
-                          onClick={() => setHorizonYears(y)}
-                          className={`px-3 py-1 rounded-lg text-xs font-mono font-bold ${
-                            horizonYears === y ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'
-                          }`}
-                        >
-                          {y}a
-                        </button>
-                      ))}
+                  <div>
+                    <div className="flex justify-between font-mono mb-1">
+                      <span className="text-slate-300">Horizonte de Acumulação</span>
+                      <strong className="text-cyan-300">{horizonYears} anos</strong>
                     </div>
+                    <input
+                      type="range"
+                      min="1"
+                      max="15"
+                      value={horizonYears}
+                      onChange={(e) => setHorizonYears(Number(e.target.value))}
+                      className="w-full accent-cyan-400"
+                    />
                   </div>
                 </div>
 
-                <div className="lg:col-span-6 grid grid-cols-2 gap-3 bg-slate-950 border border-slate-800 rounded-2xl p-4">
-                  <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                    <span className="text-[11px] text-slate-400 block">Retorno Base / Estressado</span>
-                    <strong className="font-mono text-base text-emerald-400">
-                      +{quantSim.ret}% / {Number(quantSim.stressedRet) >= 0 ? '+' : ''}
-                      {quantSim.stressedRet}%
-                    </strong>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2 font-mono text-xs">
+                  <div className="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                    <span className="text-slate-400 block text-[10px]">Retorno Esperado</span>
+                    <strong className="text-emerald-400 text-sm">{quantSim.ret}% a.a.</strong>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                    <span className="text-[11px] text-slate-400 block">Volatilidade Anual</span>
-                    <strong className="font-mono text-lg text-amber-300">{quantSim.vol}%</strong>
+                  <div className="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                    <span className="text-slate-400 block text-[10px]">Índice Sharpe</span>
+                    <strong className="text-cyan-300 text-sm">{quantSim.sharpe}</strong>
                   </div>
-                  <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                    <span className="text-[11px] text-slate-400 block">Índice Sharpe</span>
-                    <strong className="font-mono text-lg text-cyan-400">{quantSim.sharpe}</strong>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                    <span className="text-[11px] text-slate-400 block">Correl. IBOV / Montante</span>
-                    <strong className="font-mono text-sm text-white">
-                      {quantSim.corrIbov} • {quantSim.finalCapital}
-                    </strong>
+                  <div className="bg-slate-950 p-2.5 rounded-xl border border-slate-800 col-span-2 sm:col-span-1">
+                    <span className="text-slate-400 block text-[10px]">R$ 100k → {horizonYears}a</span>
+                    <strong className="text-amber-300 text-sm">{quantSim.finalCapital}</strong>
                   </div>
                 </div>
+              </div>
+            </div>
+
+            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-base font-extrabold text-white">
+                    Stress Test Macroeconômico & Matriz de Choque (VaR 95% e Drawdown)
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Selecione um cenário de estresse para recalcular imediatamente sua carteira e o Capex/Opex de Data Centers.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {STRESS_SCENARIOS.map((sc) => (
+                    <button
+                      key={sc.id}
+                      type="button"
+                      onClick={() => setActiveStressId(sc.id)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                        activeStressId === sc.id
+                          ? 'bg-amber-400 text-slate-950 border-amber-300 shadow'
+                          : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700'
+                      }`}
+                    >
+                      {sc.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center bg-slate-950/90 border border-slate-800 rounded-xl p-4">
+                <div className="lg:col-span-5 space-y-1.5">
+                  <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono text-[10px] font-bold">
+                    {activeStress.badge}
+                  </span>
+                  <h4 className="text-base font-extrabold text-white">{activeStress.name}</h4>
+                  <p className="text-xs text-slate-300 leading-relaxed">{activeStress.desc}</p>
+                </div>
+
+                <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-xs">
+                  <div className="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                    <span className="text-slate-400 block text-[10px]">Impacto 12m Carteira</span>
+                    <strong className={`text-sm ${Number(quantSim.stressImpactPct) >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                      {Number(quantSim.stressImpactPct) >= 0 ? '+' : ''}
+                      {quantSim.stressImpactPct}%
+                    </strong>
+                    <span className="text-[10px] text-slate-500 block">Retorno: {quantSim.stressedRet}%</span>
+                  </div>
+                  <div className="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                    <span className="text-slate-400 block text-[10px]">VaR 95% / Max DD</span>
+                    <strong className="text-rose-400 text-sm">
+                      -{activeStress.var95}% / {activeStress.maxDd}%
+                    </strong>
+                    <span className="text-[10px] text-slate-500 block">Risco de cauda</span>
+                  </div>
+                  <div className="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                    <span className="text-slate-400 block text-[10px]">Selic & Câmbio Choque</span>
+                    <strong className="text-amber-300 text-sm">
+                      {quantSim.stressedSelic}% • R$ {activeStress.usdTarget.toFixed(2)}
+                    </strong>
+                    <span className="text-[10px] text-slate-500 block">Tarifa MWh: {activeStress.tariffDeltaPct >= 0 ? '+' : ''}{activeStress.tariffDeltaPct}%</span>
+                  </div>
+                  <div className="bg-slate-900 p-3 rounded-xl border border-slate-800">
+                    <span className="text-slate-400 block text-[10px]">R$ 100k Pós-Choque</span>
+                    <strong className="text-cyan-300 text-sm">{quantSim.stressedCapital}</strong>
+                    <span className="text-[10px] text-slate-500 block">Valor marcado</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-emerald-950/25 border border-emerald-500/25 text-xs text-slate-200">
+                <strong className="text-emerald-300">Protocolo de Hedge Recomendado:</strong> {activeStress.hedgeAdvice}
               </div>
             </div>
           </div>
         )}
 
-        {/* ================= ABA 6: TELECOM & DATA CENTERS (GLOBO 3D HOLOGRÁFICO) ================= */}
+        {/* ================= ABA 7: TELECOM & DATA CENTERS ================= */}
         {activeTab === 'telecom' && (
           <div className="space-y-6">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-              <div>
-                <h2 className="text-xl font-extrabold text-white">
-                  Telecomunicações, Cabos Submarinos, Data Centers & Nuvem IA (2s Live)
-                </h2>
-                <p className="text-xs text-slate-400">
-                  Clique nos hubs globais (destaque para Fortaleza • Praia do Futuro) no holograma 3D para monitorar usuários conectados, vazão Tbps e protocolos.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {TELECOM_HUBS.map((h) => (
-                  <button
-                    key={h.id}
-                    type="button"
-                    onClick={() => setSelectedHub(h)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-                      selectedHub.id === h.id
-                        ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-lg'
-                        : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700'
-                    }`}
-                  >
-                    {h.flag} {h.id}
-                  </button>
-                ))}
-              </div>
+            <div>
+              <h2 className="text-xl font-extrabold text-white">Telecom Global, Cabos Submarinos & Data Centers de IA</h2>
+              <p className="text-xs text-slate-400">
+                Visualização 3D holográfica das rotas ópticas intercontinentais, destaque estratégico de Fortaleza (Praia do Futuro), usuários conectados e arquitetura interna dos Data Centers.
+              </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-              <div className="lg:col-span-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div className="lg:col-span-7">
                 <HolographicGlobe3D
-                  title="REDE SUBMARINA & FIBRA GLOBAL 3D • LIVE"
+                  title="MALHA SUBMARINA GLOBAL & HUBS DE DATA CENTERS 3D"
                   nodes={TELECOM_HUBS}
                   selectedNode={selectedHub}
                   onSelectNode={setSelectedHub}
                   arcs={[
-                    ['FOR', 'FRA', '#10b981'],
-                    ['FOR', 'IAD', '#22d3ee'],
+                    ['FOR', 'IAD', '#10b981'],
+                    ['FOR', 'FRA', '#38bdf8'],
                     ['FOR', 'JNB', '#c084fc'],
                     ['IAD', 'FRA', '#818cf8'],
                     ['FRA', 'SIN', '#f59e0b'],
                     ['SIN', 'TYO', '#f43f5e'],
-                    ['TYO', 'IAD', '#38bdf8']
+                    ['TYO', 'IAD', '#22d3ee']
                   ]}
                 />
               </div>
 
-              <div className="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between space-y-4">
-                <div className="space-y-4">
-                  <div className="flex items-start justify-between gap-2 border-b border-slate-800 pb-3 flex-wrap">
-                    <div>
-                      <h3 className="text-lg sm:text-xl font-extrabold text-white">
-                        {selectedHub.flag} {selectedHub.name}
-                      </h3>
-                      <p className="text-xs text-cyan-400 font-semibold">{selectedHub.role}</p>
-                    </div>
-                    <div className="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-right font-mono">
-                      <span className="text-[10px] text-slate-400 block">Usuários / Vazão (2s)</span>
-                      <strong className="text-emerald-400 text-sm">
-                        {(selectedHub.activeUsersMillions + (telecomLiveDelta[selectedHub.id]?.users || 0)).toFixed(1)} Mi •{' '}
-                        {(selectedHub.totalCapacityTbps + (telecomLiveDelta[selectedHub.id]?.tbps || 0)).toFixed(1)} Tbps
-                      </strong>
-                    </div>
-                  </div>
+              <div className="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
+                <div className="flex flex-wrap gap-1.5">
+                  {TELECOM_HUBS.map((h) => (
+                    <button
+                      key={h.id}
+                      type="button"
+                      onClick={() => setSelectedHub(h)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                        selectedHub.id === h.id
+                          ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                          : 'bg-slate-950 text-slate-300 border-slate-800'
+                      }`}
+                    >
+                      {h.flag} {h.name.split('•')[0]}
+                    </button>
+                  ))}
+                </div>
 
-                  <div className="space-y-2.5">
-                    <div className="flex justify-between text-xs">
-                      <span className="font-bold text-slate-300">Distribuição de Conexões dos Usuários</span>
-                      <span className="font-mono text-cyan-300">Latência: {selectedHub.avgLatency}</span>
-                    </div>
-                    {selectedHub.connectionMix.map((m, i) => (
-                      <div key={i} className="space-y-1">
-                        <div className="flex justify-between text-xs">
-                          <span className="text-slate-200">{m.type}</span>
-                          <span className="font-mono font-bold text-white">{m.pct}%</span>
-                        </div>
-                        <div className="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden">
-                          <div className={`h-full ${m.color} rounded-full`} style={{ width: `${m.pct}%` }} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                <div className="pt-2 border-t border-slate-800">
+                  <div className="text-xs font-bold text-emerald-400">{selectedHub.role}</div>
+                  <h3 className="text-xl font-extrabold text-white mt-0.5">
+                    {selectedHub.flag} {selectedHub.name}
+                  </h3>
+                </div>
 
-                  <div className="space-y-1.5 pt-2 border-t border-slate-800">
-                    <span className="text-xs font-bold uppercase text-cyan-400 block">Cabos Submarinos Aterrados</span>
-                    {selectedHub.submarineCables.map((c, i) => (
-                      <div key={i} className="text-xs bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-300">
-                        {c}
-                      </div>
-                    ))}
+                <div className="grid grid-cols-3 gap-2.5 text-xs font-mono">
+                  <div className="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                    <span className="text-slate-400 block text-[10px]">Usuários Ativos</span>
+                    <strong className="text-white">
+                      {(selectedHub.activeUsersMillions + (telecomLiveDelta[selectedHub.id]?.users || 0)).toFixed(1)} Mi
+                    </strong>
+                  </div>
+                  <div className="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                    <span className="text-slate-400 block text-[10px]">Vazão Óptica</span>
+                    <strong className="text-cyan-300">
+                      {(selectedHub.totalCapacityTbps + (telecomLiveDelta[selectedHub.id]?.tbps || 0)).toFixed(1)} Tbps
+                    </strong>
+                  </div>
+                  <div className="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                    <span className="text-slate-400 block text-[10px]">Latência</span>
+                    <strong className="text-emerald-400 text-[10px]">{selectedHub.avgLatency}</strong>
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-emerald-950/25 border border-emerald-500/20 text-xs text-slate-300">
-                  <strong className="text-emerald-300">Vantagem Estratégica:</strong> {selectedHub.thesis}
+                <div className="space-y-2">
+                  <h4 className="text-xs font-bold uppercase text-slate-400">Tecnologias de Acesso & Conectividade:</h4>
+                  {selectedHub.connectionMix.map((m, idx) => (
+                    <div key={idx} className="space-y-1 text-xs">
+                      <div className="flex justify-between">
+                        <span className="text-slate-300">{m.type}</span>
+                        <span className="font-mono font-bold text-white">{m.pct}%</span>
+                      </div>
+                      <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                        <div className={`h-full ${m.color}`} style={{ width: `${m.pct}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="space-y-1.5 pt-2">
+                  <h4 className="text-xs font-bold uppercase text-slate-400">Cabos Submarinos Principais:</h4>
+                  {selectedHub.submarineCables.map((c, idx) => (
+                    <div key={idx} className="text-xs text-slate-200 bg-slate-950/75 px-3 py-2 rounded-xl border border-slate-800/80">
+                      • {c}
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
 
-            {/* Capacidade Hyperscale 2022–2026 */}
-            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <h3 className="text-base font-extrabold text-white">
-                  Expansão de Data Centers Hyperscale & Nuvem IA (2022–2026)
-                </h3>
-                <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
-                  {['2022', '2023', '2024', '2025', '2026'].map((yr) => (
+            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-base font-extrabold text-white">Arquitetura Interna & Capacidade Global de Data Centers</h3>
+                  <p className="text-xs text-slate-400">Explore as camadas físicas (Racks IA, Switches 800G, Subestação, Cooling) e projeção de GW.</p>
+                </div>
+                <div className="flex gap-1.5">
+                  {['2024', '2025', '2026', '2028', '2030'].map((yr) => (
                     <button
                       key={yr}
                       type="button"
                       onClick={() => setSelectedYearDc(yr)}
-                      className={`px-3 py-1 rounded-lg text-xs font-mono font-bold ${
-                        selectedYearDc === yr ? 'bg-cyan-500 text-slate-950' : 'text-slate-400'
+                      className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold border ${
+                        selectedYearDc === yr ? 'bg-cyan-500 text-slate-950 border-cyan-400' : 'bg-slate-950 text-slate-300 border-slate-800'
                       }`}
                     >
                       {yr}
@@ -5144,26 +5589,26 @@ function NexusGlobalTerminal() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 {[
-                  { id: 'ai-clusters', title: 'Clusters IA 800G / InfiniBand', cap: selectedYearDc === '2026' ? '42,6 GW' : '24,8 GW', pue: 'PUE 1,18' },
-                  { id: 'multi-cloud', title: 'Interconexão Multi-Cloud IXP', cap: '478.000+ portas', pue: 'PUE 1,35' },
-                  { id: 'subsea', title: 'Cabos Submarinos SDM', cap: '1,4 Mi km fibra', pue: '24 pares/cabo' },
-                  { id: 'edge-leo', title: 'Edge 5G SA & Satélite LEO', cap: '5,84 Bi disp.', pue: 'Latência < 8ms' }
+                  { id: 'ai-clusters', title: 'Clusters GPU / IA', spec: 'Racks 60–120 kW • InfiniBand / RoCE 800G', cap: selectedYearDc === '2030' ? '142 GW' : selectedYearDc === '2028' ? '104 GW' : '68 GW' },
+                  { id: 'optical-fabric', title: 'Backbone Óptico', spec: 'DWDM Coerente 800G/1.6T • Cabos Submarinos', cap: '4.800 Tbps' },
+                  { id: 'cooling-loop', title: 'Liquid Cooling', spec: 'Direct-to-Chip & CDU • WUE < 0,15 L/kWh', cap: 'PUE 1,18' },
+                  { id: 'power-sub', title: 'Subestações & UPS', spec: '230kV/500kV • Baterias LFP & Geradores HVO', cap: '99,999% Tier IV' }
                 ].map((layer) => (
                   <button
                     key={layer.id}
                     type="button"
                     onClick={() => setSelectedArchLayer(layer.id)}
-                    className={`text-left p-4 rounded-xl border transition-all ${
+                    className={`p-4 rounded-2xl border text-left transition-all ${
                       selectedArchLayer === layer.id
-                        ? 'bg-slate-950 border-cyan-400'
-                        : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
+                        ? 'bg-cyan-950/35 border-cyan-400'
+                        : 'bg-slate-950 border-slate-800 hover:border-slate-700'
                     }`}
                   >
-                    <div className="font-bold text-xs text-white">{layer.title}</div>
-                    <div className="font-mono text-base font-extrabold text-emerald-400 mt-1">{layer.cap}</div>
-                    <div className="font-mono text-[11px] text-cyan-300">{layer.pue}</div>
+                    <div className="font-mono text-xs font-bold text-cyan-400">{layer.cap}</div>
+                    <div className="font-extrabold text-sm text-white mt-1">{layer.title}</div>
+                    <div className="text-xs text-slate-400 mt-1">{layer.spec}</div>
                   </button>
                 ))}
               </div>
@@ -5171,93 +5616,658 @@ function NexusGlobalTerminal() {
           </div>
         )}
 
-        {/* ================= ABA 7: ENERGIA & VIABILIDADE DC ================= */}
+        {/* ================= ABA 8: ENERGIA, SUBESTAÇÕES, GANTT & SIMULADOR DC ================= */}
         {activeTab === 'energia' && (
           <div className="space-y-6">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-              <div>
-                <h2 className="text-xl font-extrabold text-white">
-                  Monitor de Energia, Subestações & Viabilidade de Data Centers IA
-                </h2>
-                <p className="text-xs text-slate-400">
-                  Temperatura local via Open-Meteo recalculando o PUE térmico dinâmico e carga livre das subestações em tempo real (2s).
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {DC_ENERGY_REGIONS.map((reg) => (
-                  <button
-                    key={reg.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedEnergyId(reg.id);
-                      setColoUsdKw(reg.defaultColoUsdKw);
-                    }}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border ${
-                      selectedEnergyId === reg.id
-                        ? 'bg-amber-400 text-slate-950 border-amber-300'
-                        : 'bg-slate-900 text-slate-300 border-slate-800'
-                    }`}
-                  >
-                    {reg.flag} {reg.shortName}
-                  </button>
-                ))}
-              </div>
+            <div>
+              <h2 className="text-xl font-extrabold text-white">Energia, Subestações & Simulador de Viabilidade de Data Centers IA</h2>
+              <p className="text-xs text-slate-400">
+                Compare tarifas elétricas ($/MWh), folga na rede (MW), temperatura externa ao vivo (Open-Meteo), PUE dinâmico e Yield on Cost.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {DC_ENERGY_REGIONS.map((reg) => (
+                <button
+                  key={reg.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedEnergyId(reg.id);
+                    setColoUsdKw(reg.defaultColoUsdKw);
+                  }}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all ${
+                    selectedEnergyId === reg.id
+                      ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                      : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700'
+                  }`}
+                >
+                  {reg.flag} {reg.shortName}
+                </button>
+              ))}
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
-                <div className="flex items-start justify-between border-b border-slate-800 pb-3 flex-wrap gap-2">
+              <div className="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <h3 className="text-base font-extrabold text-white">Parâmetros Técnicos do Projeto</h3>
+
+                <div className="space-y-3 text-xs">
                   <div>
+                    <div className="flex justify-between font-mono mb-1">
+                      <span className="text-slate-300">Carga Crítica de TI (MW)</span>
+                      <strong className="text-cyan-300">{dcMw} MW</strong>
+                    </div>
+                    <input
+                      type="range"
+                      min="10"
+                      max="250"
+                      step="5"
+                      value={dcMw}
+                      onChange={(e) => setDcMw(Number(e.target.value))}
+                      className="w-full accent-cyan-400"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between font-mono mb-1">
+                      <span className="text-slate-300">Densidade por Rack GPU (kW/rack)</span>
+                      <strong className="text-amber-300">{rackKw} kW/rack</strong>
+                    </div>
+                    <input
+                      type="range"
+                      min="15"
+                      max="140"
+                      step="5"
+                      value={rackKw}
+                      onChange={(e) => setRackKw(Number(e.target.value))}
+                      className="w-full accent-amber-400"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between font-mono mb-1">
+                      <span className="text-slate-300">Receita Colocation (US$/kW/mês)</span>
+                      <strong className="text-emerald-400">US$ {coloUsdKw}/kW</strong>
+                    </div>
+                    <input
+                      type="range"
+                      min="115"
+                      max="240"
+                      step="2"
+                      value={coloUsdKw}
+                      onChange={(e) => setColoUsdKw(Number(e.target.value))}
+                      className="w-full accent-emerald-400"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5 pt-1">
+                    <span className="text-slate-400 block font-bold uppercase text-[11px]">Tecnologia de Refrigeração:</span>
+                    {COOLING_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setCoolingId(opt.id)}
+                        className={`w-full p-2.5 rounded-xl border text-left flex items-center justify-between ${
+                          coolingId === opt.id
+                            ? 'bg-cyan-500/15 border-cyan-500/50 text-cyan-200'
+                            : 'bg-slate-950 border-slate-800 text-slate-300'
+                        }`}
+                      >
+                        <span className="font-bold">{opt.name}</span>
+                        <span className="font-mono text-[11px]">até {opt.maxKw} kW/rack</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <div>
+                    <span className="text-xs font-bold text-emerald-400">{activeEnergyReg.tariffLocal} • {activeEnergyReg.renewablePct}% Renovável</span>
                     <h3 className="text-lg font-extrabold text-white">
                       {activeEnergyReg.flag} {activeEnergyReg.name}
                     </h3>
-                    <span className="text-xs font-mono text-cyan-300">
-                      Clima Local (Open-Meteo): {activeDcSim.tempC}°C • PUE Dinâmico: {activeDcSim.pue}
-                    </span>
                   </div>
-                  <div className="text-right font-mono">
-                    <span className="text-[10px] text-slate-400 block">Tarifa Energia</span>
-                    <strong className="text-sm text-emerald-400">{activeEnergyReg.tariffLocal}</strong>
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-cyan-300">
+                    Temp. Externa: {activeDcSim.tempC}°C
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 font-mono text-xs">
+                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <span className="text-slate-400 block text-[10px]">PUE Dinâmico</span>
+                    <strong className="text-base text-cyan-300">{activeDcSim.pue}</strong>
+                    <span className="text-[10px] text-slate-500 block">Potência Total: {activeDcSim.totalMw} MW</span>
+                  </div>
+                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <span className="text-slate-400 block text-[10px]">CAPEX Estimado</span>
+                    <strong className="text-base text-white">US$ {activeDcSim.capexUsdMi} Mi</strong>
+                    <span className="text-[10px] text-slate-500 block">Fila Grid: {activeEnergyReg.queueMonths}</span>
+                  </div>
+                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <span className="text-slate-400 block text-[10px]">Custo Energia Anual</span>
+                    <strong className="text-base text-amber-300">US$ {activeDcSim.annualEnergyUsdMi} Mi</strong>
+                    <span className="text-[10px] text-slate-500 block">8.760h/ano</span>
+                  </div>
+                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <span className="text-slate-400 block text-[10px]">EBITDA Anual Est.</span>
+                    <strong className="text-base text-emerald-400">US$ {activeDcSim.ebitdaUsdMi} Mi</strong>
+                    <span className="text-[10px] text-slate-500 block">Receita: US$ {activeDcSim.annualRevUsdMi} Mi</span>
+                  </div>
+                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <span className="text-slate-400 block text-[10px]">Yield on Cost (YoC)</span>
+                    <strong className="text-base text-emerald-400">{activeDcSim.yocPct}% a.a.</strong>
+                    <span className="text-[10px] text-slate-500 block">Retorno s/ CAPEX</span>
+                  </div>
+                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <span className="text-slate-400 block text-[10px]">Payback Simples</span>
+                    <strong className="text-base text-cyan-300">{activeDcSim.paybackYrs} anos</strong>
+                    <span className="text-[10px] text-slate-500 block">Folga Grid: {activeEnergyReg.gridHeadroomMw} MW</span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2.5 text-xs">
-                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
-                    <span className="text-slate-400 block">Renovável</span>
-                    <strong className="font-mono text-emerald-400 text-sm">{activeEnergyReg.renewablePct}%</strong>
-                  </div>
-                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
-                    <span className="text-slate-400 block">Folga Rede</span>
-                    <strong className="font-mono text-cyan-300 text-sm">{activeEnergyReg.gridHeadroomMw} MW</strong>
-                  </div>
-                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
-                    <span className="text-slate-400 block">Fila Acesso</span>
-                    <strong className="font-mono text-amber-300 text-xs">{activeEnergyReg.queueMonths}</strong>
-                  </div>
-                </div>
-
-                <p className="text-xs text-slate-300 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
-                  {activeEnergyReg.edgeNote}
-                </p>
-
-                <div className="space-y-2.5">
-                  <span className="text-xs font-bold uppercase text-amber-300 block">Subestações de Alta Tensão (Push 2s)</span>
-                  {activeEnergyReg.substations.map((s) => {
-                    const liveFree = Math.max(20, Number((s.availableMw + (substationDelta[s.id] || 0)).toFixed(1)));
-                    const total = s.contractedMw + liveFree;
-                    const usedPct = Math.round((s.contractedMw / (total || 1)) * 100);
+                <div className="space-y-2 pt-1">
+                  <h4 className="text-xs font-bold uppercase text-slate-400">Subestações de Alta Tensão Monitoradas:</h4>
+                  {activeEnergyReg.substations.map((sub) => {
+                    const liveAvail = Number((sub.availableMw + (substationDelta[sub.id] || 0)).toFixed(1));
                     return (
-                      <div key={s.id} className="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
-                        <div className="flex justify-between text-xs">
-                          <strong className="text-white">{s.name}</strong>
-                          <span className="font-mono text-emerald-400 font-bold">Livre: {liveFree} MW</span>
+                      <div key={sub.id} className="flex flex-wrap items-center justify-between gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs">
+                        <div>
+                          <div className="font-bold text-white">{sub.name}</div>
+                          <div className="text-[11px] text-slate-400">{sub.operator} • Prazo Acesso: {sub.accessMonths} meses</div>
                         </div>
-                        <div className="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
-                          <div className="h-full bg-amber-400 rounded-full" style={{ width: `${usedPct}%` }} />
+                        <div className="font-mono text-right">
+                          <span className="text-emerald-400 font-bold block">{liveAvail} MW livres</span>
+                          <span className="text-[10px] text-slate-500">{sub.contractedMw} MW contratados</span>
                         </div>
-                        <div className="flex justify-between text-[11px] font-mono text-slate-400">
-                          <span>{s.operator}</span>
-                          <span>Contratado: {s.contractedMw} MW ({usedPct}%)</span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="p-3 rounded-xl bg-emerald-950/25 border border-emerald-500/20 text-xs text-slate-300">
+                  <strong className="text-emerald-300">Vantagem Competitiva do Polo:</strong> {activeEnergyReg.edgeNote}
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 space-y-5">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                <div>
+                  <h3 className="text-base font-extrabold text-white">
+                    Cronograma Gantt & Supply Chain de Construção Data Center IA ({dcMw} MW • {activeEnergyReg.shortName})
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Simule atrasos globais na entrega de transformadores 230/500kV, disjuntores GIS e chillers e calcule o impacto no Ready for Service (RFS) e juros sobre obra (IDC).
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-4 bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs">
+                  <div>
+                    <div className="flex justify-between font-mono gap-3 mb-1">
+                      <span className="text-slate-400">Atraso Supply Chain:</span>
+                      <strong className={supplyDelayMonths > 4 ? 'text-rose-400' : 'text-amber-300'}>
+                        +{supplyDelayMonths} meses
+                      </strong>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="14"
+                      step="1"
+                      value={supplyDelayMonths}
+                      onChange={(e) => setSupplyDelayMonths(Number(e.target.value))}
+                      className="w-40 accent-amber-400"
+                    />
+                  </div>
+                  <div>
+                    <div className="flex justify-between font-mono gap-3 mb-1">
+                      <span className="text-slate-400">Custo Capital (IDC):</span>
+                      <strong className="text-cyan-300">{idcRatePct.toFixed(1)}% a.a.</strong>
+                    </div>
+                    <input
+                      type="range"
+                      min="6"
+                      max="16"
+                      step="0.5"
+                      value={idcRatePct}
+                      onChange={(e) => setIdcRatePct(Number(e.target.value))}
+                      className="w-36 accent-cyan-400"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                {ganttAnalysis.phases.map((ph) => {
+                  const maxHorizon = Math.max(24, ganttAnalysis.totalRfsMonths + 2);
+                  const leftPct = Math.min(90, (ph.startMonth / maxHorizon) * 100);
+                  const widthPct = Math.max(8, (ph.durationMonth / maxHorizon) * 100);
+                  const isCritical = ph.id === 'substation' || ph.id === 'cooling';
+                  return (
+                    <div key={ph.id} className="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-2">
+                          <span className="px-2 py-0.5 rounded bg-slate-800 font-mono font-bold text-cyan-400">{ph.code}</span>
+                          <strong className="text-white">{ph.name}</strong>
+                          {isCritical && (
+                            <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/40 font-mono text-[10px]">
+                              CAMINHO CRÍTICO
+                            </span>
+                          )}
+                        </div>
+                        <div className="font-mono text-[11px] text-slate-300">
+                          Mês {ph.startMonth} → Mês {ph.endMonth} ({ph.durationMonth}m) •{' '}
+                          <strong className="text-emerald-400">US$ {ph.phaseCapexUsdMi} Mi</strong>
+                        </div>
+                      </div>
+
+                      <div className="w-full h-3 bg-slate-900 rounded-full overflow-hidden relative border border-slate-800/80">
+                        <div
+                          className={`h-full rounded-full transition-all ${
+                            isCritical
+                              ? 'bg-gradient-to-r from-amber-500 to-rose-500'
+                              : 'bg-gradient-to-r from-cyan-500 to-emerald-400'
+                          }`}
+                          style={{ marginLeft: `${leftPct}%`, width: `${widthPct}%` }}
+                        />
+                      </div>
+                      <div className="text-[11px] text-slate-400">{ph.deliverable}</div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs pt-1">
+                <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                  <span className="text-slate-400 block text-[10px]">Prazo RFS (Energização)</span>
+                  <strong className="text-base text-white">{ganttAnalysis.totalRfsMonths} meses</strong>
+                  <span className="text-[10px] text-amber-300 block">
+                    {ganttAnalysis.extraMonths > 0 ? `+${ganttAnalysis.extraMonths}m vs base (19m)` : 'Dentro do cronograma base'}
+                  </span>
+                </div>
+                <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                  <span className="text-slate-400 block text-[10px]">Juros s/ Obra (IDC Extra)</span>
+                  <strong className="text-base text-rose-400">+US$ {ganttAnalysis.idcPenaltyUsdMi} Mi</strong>
+                  <span className="text-[10px] text-slate-500 block">CAPEX Final: US$ {ganttAnalysis.stressedCapexUsdMi} Mi</span>
+                </div>
+                <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                  <span className="text-slate-400 block text-[10px]">Receita Postergada</span>
+                  <strong className="text-base text-amber-300">US$ {ganttAnalysis.lostRevUsdMi} Mi</strong>
+                  <span className="text-[10px] text-slate-500 block">Custo de oportunidade</span>
+                </div>
+                <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                  <span className="text-slate-400 block text-[10px]">YoC & Payback Ajustados</span>
+                  <strong className="text-base text-emerald-400">
+                    {ganttAnalysis.stressedYocPct}% • {ganttAnalysis.stressedPaybackYrs}a
+                  </strong>
+                  <span className="text-[10px] text-slate-500 block">Pós-delay supply chain</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ================= ABA 9: TRIBUTAÇÃO & RETORNO LÍQUIDO (BRASIL) ================= */}
+        {activeTab === 'tributacao' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-xl font-extrabold text-white">
+                Planejamento Tributário & Calculadora de Retorno Líquido (Regras Brasil)
+              </h2>
+              <p className="text-xs text-slate-400">
+                Compare exatamente quanto sobra líquido no seu bolso após IR Regressivo, IOF (dias 1 a 29), isenção de LCI/LCA/CRI/CRA/FIIs, faixa de R$ 20 mil em Ações B3, Come-Cotas e Lei 14.754 (Exterior).
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <h3 className="text-base font-extrabold text-white">Parâmetros da Aplicação</h3>
+
+                <div className="space-y-3 text-xs">
+                  <div>
+                    <div className="flex justify-between font-mono mb-1">
+                      <span className="text-slate-300">Capital Investido</span>
+                      <strong className="text-cyan-300">
+                        {taxInvestAmount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })}
+                      </strong>
+                    </div>
+                    <input
+                      type="range"
+                      min="10000"
+                      max="2000000"
+                      step="10000"
+                      value={taxInvestAmount}
+                      onChange={(e) => setTaxInvestAmount(Number(e.target.value))}
+                      className="w-full accent-cyan-400"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between font-mono mb-1">
+                      <span className="text-slate-300">Prazo de Permanência</span>
+                      <strong className="text-emerald-400">
+                        {taxDays} dias ({(taxDays / 365).toFixed(1)} anos)
+                      </strong>
+                    </div>
+                    <input
+                      type="range"
+                      min="10"
+                      max="1825"
+                      step="5"
+                      value={taxDays}
+                      onChange={(e) => setTaxDays(Number(e.target.value))}
+                      className="w-full accent-emerald-400"
+                    />
+                    <div className="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                      <span>IOF: {taxComparison.iofPct}%</span>
+                      <span>Tabela IR RF: {taxComparison.irRegPct}%</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between font-mono mb-1">
+                      <span className="text-slate-300">Rentabilidade Bruta Anual</span>
+                      <strong className="text-amber-300">{taxGrossAnnualPct.toFixed(1)}% a.a.</strong>
+                    </div>
+                    <input
+                      type="range"
+                      min="6"
+                      max="24"
+                      step="0.2"
+                      value={taxGrossAnnualPct}
+                      onChange={(e) => setTaxGrossAnnualPct(Number(e.target.value))}
+                      className="w-full accent-amber-400"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between font-mono mb-1">
+                      <span className="text-slate-300">Vendas Mensais Ações B3</span>
+                      <strong className={taxComparison.isStockExempt ? 'text-emerald-400' : 'text-rose-400'}>
+                        R$ {taxMonthlyStockSales.toLocaleString('pt-BR')}/mês
+                      </strong>
+                    </div>
+                    <input
+                      type="range"
+                      min="5000"
+                      max="100000"
+                      step="2500"
+                      value={taxMonthlyStockSales}
+                      onChange={(e) => setTaxMonthlyStockSales(Number(e.target.value))}
+                      className="w-full accent-violet-400"
+                    />
+                  </div>
+
+                  <label className="flex items-center gap-2 pt-1 text-slate-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={taxDayTradeMode}
+                      onChange={(e) => setTaxDayTradeMode(e.target.checked)}
+                      className="accent-rose-500"
+                    />
+                    <span>Operação Day Trade em Ações/Futuros (IR 20%)</span>
+                  </label>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-500/30 space-y-1 font-mono text-xs">
+                  <span className="text-emerald-300 font-bold block">Economia Tributária Máxima:</span>
+                  <strong className="text-lg text-white">
+                    {taxComparison.maxTaxSavings.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })}
+                  </strong>
+                  <span className="text-[11px] text-slate-400 block">
+                    Gross-Up: Isento a {taxGrossAnnualPct.toFixed(1)}% = CDB a {taxComparison.grossUpEquivalentPct}% a.a.
+                  </span>
+                </div>
+              </div>
+
+              <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+                {taxComparison.vehicles.map((v, idx) => (
+                  <div
+                    key={v.id}
+                    className={`bg-slate-900/90 border rounded-2xl p-4 flex flex-col justify-between space-y-3 ${
+                      idx === 0 ? 'border-emerald-500/50 shadow-lg' : 'border-slate-800'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-extrabold text-sm text-white">{v.name}</span>
+                        <span
+                          className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                            v.effTaxPct === 0
+                              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                              : 'bg-slate-950 text-amber-300 border border-slate-700'
+                          }`}
+                        >
+                          Alíquota Efetiva: {v.effTaxPct}%
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-400 mt-1">{v.rule}</p>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 bg-slate-950 p-2.5 rounded-xl border border-slate-800 font-mono text-xs">
+                      <div>
+                        <span className="text-slate-500 block text-[10px]">Imposto</span>
+                        <strong className="text-rose-400">
+                          -{v.taxPaid.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })}
+                        </strong>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block text-[10px]">Lucro Líquido</span>
+                        <strong className="text-emerald-400">
+                          {v.netProfit.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })}
+                        </strong>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block text-[10px]">Taxa Líq.</span>
+                        <strong className="text-cyan-300">{v.netAnnualPct}% a.a.</strong>
+                      </div>
+                    </div>
+
+                    <div className="text-[11px] text-slate-300 bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800/70">
+                      {v.highlight}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ================= ABA 10: ALERTAS INTELIGENTES & GATILHOS ================= */}
+        {activeTab === 'alerts' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-xl font-extrabold text-white">Alertas Inteligentes & Gatilhos Automáticos (2s)</h2>
+              <p className="text-xs text-slate-400">
+                Disparo em tempo real com notificações visuais e alerta sonoro Web Audio API para preços, RSI e subestações elétricas.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <h3 className="text-base font-extrabold text-white">Criar Novo Gatilho</h3>
+                <div className="space-y-3 text-xs">
+                  <div>
+                    <label className="text-slate-400 block mb-1">Ativo Alvo</label>
+                    <select
+                      value={newAlertTicker}
+                      onChange={(e) => setNewAlertTicker(e.target.value)}
+                      className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white"
+                    >
+                      {assets.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.ticker} — {a.name} ({a.currency} {a.price.toFixed(2)})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-slate-400 block mb-1">Condição de Disparo</label>
+                    <select
+                      value={newAlertMetric}
+                      onChange={(e) => setNewAlertMetric(e.target.value)}
+                      className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white"
+                    >
+                      <option value="price_above">Preço Romper Acima de (≥)</option>
+                      <option value="price_below">Preço Recuar Abaixo de (≤)</option>
+                      <option value="rsi_below">RSI (14) Sobrevenda Abaixo de (≤)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-slate-400 block mb-1">Valor Limite (Threshold)</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={newAlertThreshold}
+                      onChange={(e) => setNewAlertThreshold(e.target.value)}
+                      className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white font-mono"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = assets.find((a) => a.id === newAlertTicker);
+                      const val = safeNum(newAlertThreshold, 0);
+                      if (!target || val <= 0) return;
+                      const rule = {
+                        id: `rule-${Date.now()}`,
+                        name: `${target.ticker} ${newAlertMetric === 'rsi_below' ? 'RSI ≤' : newAlertMetric === 'price_below' ? '≤' : '≥'} ${val}`,
+                        domain: newAlertMetric === 'rsi_below' ? 'technical' : 'price',
+                        targetId: target.id,
+                        metric: newAlertMetric,
+                        threshold: val,
+                        severity: 'opportunity',
+                        active: true,
+                        triggeredCount: 0,
+                        lastTriggeredAt: null
+                      };
+                      setAlertRules((prev) => [rule, ...prev]);
+                    }}
+                    className="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold"
+                  >
+                    Ativar Regra de Monitoramento
+                  </button>
+                </div>
+
+                <div className="space-y-2 pt-2 border-t border-slate-800">
+                  <h4 className="text-xs font-bold uppercase text-slate-400">Regras Ativas ({alertRules.length})</h4>
+                  {alertRules.map((r) => (
+                    <div key={r.id} className="flex items-center justify-between bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs">
+                      <div>
+                        <div className="font-bold text-white">{r.name}</div>
+                        <div className="text-[11px] font-mono text-slate-400">
+                          Disparos: {r.triggeredCount} {r.lastTriggeredAt ? `• Último: ${r.lastTriggeredAt}` : ''}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setAlertRules((prev) => prev.map((x) => (x.id === r.id ? { ...x, active: !x.active } : x)))
+                        }
+                        className={`px-2.5 py-1 rounded-lg font-mono text-[11px] font-bold ${
+                          r.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'
+                        }`}
+                      >
+                        {r.active ? 'ATIVO' : 'PAUSADO'}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-extrabold text-white">Feed de Disparos ao Vivo ({alertLogs.length})</h3>
+                  {alertLogs.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setAlertLogs([])}
+                      className="text-xs text-slate-400 hover:text-white"
+                    >
+                      Limpar Histórico
+                    </button>
+                  )}
+                </div>
+                {alertLogs.length === 0 ? (
+                  <div className="p-8 text-center text-xs text-slate-400 bg-slate-950/60 rounded-xl border border-slate-800">
+                    Monitorando cotações, RSI e infraestrutura a cada 2 segundos. Assim que um gatilho for atingido, o alerta aparecerá aqui automaticamente.
+                  </div>
+                ) : (
+                  <div className="space-y-2 max-h-[460px] overflow-y-auto">
+                    {alertLogs.map((log) => (
+                      <div key={log.id} className="bg-slate-950 p-3.5 rounded-xl border border-cyan-500/30 text-xs">
+                        <div className="flex justify-between font-mono text-[11px] text-cyan-400">
+                          <span>{log.title}</span>
+                          <span>{log.time}</span>
+                        </div>
+                        <p className="text-slate-200 mt-1">{log.message}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ================= ABA 11: COMPARADOR & CORRELAÇÃO DE PEARSON ================= */}
+        {activeTab === 'compare' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-xl font-extrabold text-white">Comparador Multi-Ativos & Matriz de Correlação de Pearson</h2>
+              <p className="text-xs text-slate-400">
+                Selecione até 4 ativos para comparar retorno normalizado (Base 100), fundamentos e correlação estatística em tempo real.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {assets.slice(0, 18).map((a) => {
+                const active = compareIds.includes(a.id);
+                return (
+                  <button
+                    key={a.id}
+                    type="button"
+                    onClick={() => {
+                      setCompareIds((prev) => {
+                        if (prev.includes(a.id)) return prev.length > 2 ? prev.filter((x) => x !== a.id) : prev;
+                        return prev.length >= 4 ? [...prev.slice(1), a.id] : [...prev, a.id];
+                      });
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold border ${
+                      active
+                        ? 'bg-cyan-500 text-slate-950 border-cyan-400'
+                        : 'bg-slate-900 text-slate-300 border-slate-800'
+                    }`}
+                  >
+                    {a.ticker}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <h3 className="text-base font-extrabold text-white">Comparativo Fundamentalista</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {compareIds.map((id) => {
+                    const a = assets.find((x) => x.id === id);
+                    if (!a) return null;
+                    return (
+                      <div key={id} className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1.5 text-xs">
+                        <div className="flex justify-between font-mono">
+                          <strong className="text-cyan-400">{a.ticker}</strong>
+                          <span className={a.changePct >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
+                            {a.changePct >= 0 ? '+' : ''}
+                            {a.changePct.toFixed(2)}%
+                          </span>
+                        </div>
+                        <div className="text-slate-300 truncate">{a.name}</div>
+                        <div className="font-mono font-extrabold text-sm text-white">
+                          {a.currency} {a.price.toFixed(2)}
+                        </div>
+                        <div className="text-[11px] text-slate-400">
+                          Retorno 12m: <strong className="text-emerald-400">+{a.yield12m}%</strong> • Sentimento: {a.sentiment}/100
                         </div>
                       </div>
                     );
@@ -5265,890 +6275,285 @@ function NexusGlobalTerminal() {
                 </div>
               </div>
 
-              <div className="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
-                <h3 className="text-base font-extrabold text-white">Simulador CAPEX, OPEX & Yield on Cost</h3>
-
-                <div className="space-y-3 text-xs">
-                  <div>
-                    <div className="flex justify-between mb-1">
-                      <span>Capacidade Crítica TI</span>
-                      <strong className="font-mono text-amber-300">
-                        {dcMw} MW TI ({activeDcSim.totalMw} MW Totais)
-                      </strong>
-                    </div>
-                    <input
-                      type="range"
-                      min="5"
-                      max="150"
-                      step="5"
-                      value={dcMw}
-                      onChange={(e) => setDcMw(Number(e.target.value))}
-                      className="w-full h-2 bg-slate-800 rounded-lg accent-amber-400"
-                    />
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between mb-1">
-                      <span>Densidade por Rack</span>
-                      <strong className="font-mono text-cyan-300">{rackKw} kW/rack</strong>
-                    </div>
-                    <input
-                      type="range"
-                      min="15"
-                      max="120"
-                      step="5"
-                      value={rackKw}
-                      onChange={(e) => setRackKw(Number(e.target.value))}
-                      className="w-full h-2 bg-slate-800 rounded-lg accent-cyan-400"
-                    />
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between mb-1">
-                      <span>Tarifa Colocation</span>
-                      <strong className="font-mono text-emerald-400">US$ {coloUsdKw}/kW-mês</strong>
-                    </div>
-                    <input
-                      type="range"
-                      min="110"
-                      max="220"
-                      step="5"
-                      value={coloUsdKw}
-                      onChange={(e) => setColoUsdKw(Number(e.target.value))}
-                      className="w-full h-2 bg-slate-800 rounded-lg accent-emerald-400"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    {COOLING_OPTIONS.map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => setCoolingId(c.id)}
-                        className={`text-left p-2.5 rounded-xl border ${
-                          coolingId === c.id ? 'bg-cyan-500/15 border-cyan-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-400'
-                        }`}
-                      >
-                        <div className="font-bold">{c.name}</div>
-                        <div className="text-[10px] font-mono text-cyan-300">Máx {c.maxKw} kW • WUE {c.wue} L/kWh</div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
-                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
-                    <span className="text-[10px] text-slate-400 block">CAPEX Est.</span>
-                    <strong className="font-mono text-sm text-white">US$ {activeDcSim.capexUsdMi}M</strong>
-                  </div>
-                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
-                    <span className="text-[10px] text-slate-400 block">OPEX Energia/Ano</span>
-                    <strong className="font-mono text-sm text-amber-300">US$ {activeDcSim.annualEnergyUsdMi}M</strong>
-                  </div>
-                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
-                    <span className="text-[10px] text-slate-400 block">Yield on Cost</span>
-                    <strong className="font-mono text-sm text-emerald-400">{activeDcSim.yocPct}% a.a.</strong>
-                  </div>
-                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
-                    <span className="text-[10px] text-slate-400 block">Payback</span>
-                    <strong className="font-mono text-sm text-cyan-300">{activeDcSim.paybackYrs} anos</strong>
-                  </div>
+              <div className="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <h3 className="text-base font-extrabold text-white">Matriz de Correlação de Pearson (-1,00 a +1,00)</h3>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-center font-mono text-xs border-collapse">
+                    <thead>
+                      <tr>
+                        <th className="p-2 text-slate-400">Ativo</th>
+                        {compareIds.map((id) => (
+                          <th key={id} className="p-2 text-cyan-300">
+                            {id}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {compareIds.map((rowId) => (
+                        <tr key={rowId} className="border-t border-slate-800">
+                          <td className="p-2 font-bold text-cyan-300">{rowId}</td>
+                          {compareIds.map((colId) => {
+                            const corr = rowId === colId ? 1 : computePearson(seriesMap[rowId] || [], seriesMap[colId] || []);
+                            return (
+                              <td
+                                key={colId}
+                                className={`p-2 font-bold ${
+                                  corr > 0.5 ? 'text-emerald-400' : corr < -0.2 ? 'text-rose-400' : 'text-slate-300'
+                                }`}
+                              >
+                                {corr.toFixed(2)}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             </div>
+          </div>
+        )}
 
-            {/* Cronograma Físico-Financeiro (Gantt Interativo) & Supply Chain Delay */}
-            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-5">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-4">
-                <div>
-                  <h3 className="text-base sm:text-lg font-extrabold text-white">
-                    Cronograma Físico-Financeiro (Gantt) & Simulador de Atraso na Cadeia de Suprimentos
-                  </h3>
-                  <p className="text-xs text-slate-400">
-                    Fases reais de engenharia até o Ready for Service (RFS) e impacto de atrasos em transformadores 230/500kV e parecer de acesso ONS.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-3 text-xs">
-                  <div className="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2">
-                    <div className="flex justify-between gap-4 mb-1">
-                      <span className="text-slate-300">Atraso Supply Chain:</span>
-                      <strong className="font-mono text-rose-400">+{supplyDelayMonths} meses</strong>
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="12"
-                      step="1"
-                      value={supplyDelayMonths}
-                      onChange={(e) => setSupplyDelayMonths(Number(e.target.value))}
-                      className="w-44 h-1.5 bg-slate-800 rounded-lg accent-rose-400"
-                    />
-                  </div>
-                  <div className="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2">
-                    <div className="flex justify-between gap-4 mb-1">
-                      <span className="text-slate-300">Custo Capital (IDC):</span>
-                      <strong className="font-mono text-amber-300">{idcRatePct.toFixed(1)}% a.a.</strong>
-                    </div>
-                    <input
-                      type="range"
-                      min="6"
-                      max="18"
-                      step="0.5"
-                      value={idcRatePct}
-                      onChange={(e) => setIdcRatePct(Number(e.target.value))}
-                      className="w-44 h-1.5 bg-slate-800 rounded-lg accent-amber-400"
-                    />
-                  </div>
-                </div>
-              </div>
+        {/* ================= ABA 12: WATCHLIST & RELATÓRIOS EXECUTIVOS ================= */}
+        {activeTab === 'watchlist' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-xl font-extrabold text-white">Watchlist & Gerador de Relatórios Executivos</h2>
+              <p className="text-xs text-slate-400">Gerencie seus preços-alvo e exporte relatórios analíticos em Markdown para reuniões de comitê.</p>
+            </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
-                <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
-                  <span className="text-slate-400 block text-[11px]">Prazo Total até RFS</span>
-                  <strong className="text-base text-cyan-300">
-                    {ganttAnalysis.totalRfsMonths} meses{' '}
-                    <span className="text-xs text-slate-500">(Base {ganttAnalysis.baseRfsMonths}m)</span>
-                  </strong>
-                </div>
-                <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
-                  <span className="text-slate-400 block text-[11px]">Custo Financeiro IDC (Atraso)</span>
-                  <strong className="text-base text-rose-400">+US$ {ganttAnalysis.idcPenaltyUsdMi} Mi</strong>
-                </div>
-                <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
-                  <span className="text-slate-400 block text-[11px]">Receita Colocation Postergada</span>
-                  <strong className="text-base text-amber-300">US$ {ganttAnalysis.lostRevUsdMi} Mi</strong>
-                </div>
-                <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
-                  <span className="text-slate-400 block text-[11px]">YoC & Payback Ajustados</span>
-                  <strong className="text-base text-emerald-400">
-                    {ganttAnalysis.stressedYocPct}% • {ganttAnalysis.stressedPaybackYrs}a
-                  </strong>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                {ganttAnalysis.phases.map((ph) => {
-                  const maxScale = Math.max(24, ganttAnalysis.totalRfsMonths + 1);
-                  const leftPct = (ph.startMonth / maxScale) * 100;
-                  const widthPct = Math.max(6, (ph.durationMonth / maxScale) * 100);
-                  return (
-                    <div key={ph.id} className="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 space-y-2">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
-                        <div className="font-bold text-white">
-                          <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono mr-2">{ph.code}</span>
-                          {ph.name}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <h3 className="text-base font-extrabold text-white">Ativos Favoritados ({watchlist.length})</h3>
+                <div className="space-y-2.5">
+                  {watchlist.map((w) => {
+                    const a = assets.find((x) => x.id === w.assetId);
+                    if (!a) return null;
+                    const upside = a.price > 0 ? (((w.targetPrice - a.price) / a.price) * 100).toFixed(1) : '0.0';
+                    return (
+                      <div key={w.assetId} className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2 text-xs">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <strong className="font-mono text-cyan-400 mr-2">{a.ticker}</strong>
+                            <span className="text-white font-semibold">{a.name}</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleWatchlist(w.assetId)}
+                            className="text-rose-400 hover:text-rose-300 text-[11px]"
+                          >
+                            Remover
+                          </button>
                         </div>
-                        <div className="font-mono text-slate-300 shrink-0">
-                          Mês {ph.startMonth} → Mês {ph.endMonth} ({ph.durationMonth}m) •{' '}
-                          <span className="text-amber-300">US$ {ph.phaseCapexUsdMi} Mi</span>
+                        <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
+                          <span>
+                            Atual: <strong className="text-white">{a.currency} {a.price.toFixed(2)}</strong>
+                          </span>
+                          <span className="flex items-center gap-1">
+                            Alvo:
+                            <input
+                              type="number"
+                              step="0.1"
+                              value={w.targetPrice}
+                              onChange={(e) => {
+                                const v = safeNum(e.target.value, w.targetPrice);
+                                setWatchlist((prev) =>
+                                  prev.map((x) => (x.assetId === w.assetId ? { ...x, targetPrice: v } : x))
+                                );
+                              }}
+                              className="w-24 px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300"
+                            />
+                          </span>
+                          <span className={Number(upside) >= 0 ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold'}>
+                            Upside: {upside}%
+                          </span>
                         </div>
                       </div>
-                      <div className="w-full h-3.5 bg-slate-900 rounded-full overflow-hidden relative border border-slate-800">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-cyan-500 via-emerald-400 to-amber-400 transition-all"
-                          style={{ marginLeft: `${leftPct}%`, width: `${widthPct}%` }}
-                        />
-                      </div>
-                      <p className="text-[11px] text-slate-400">{ph.deliverable}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ================= NOVA ABA: PLANEJAMENTO TRIBUTÁRIO & COME-COTAS ================= */}
-        {activeTab === 'tributacao' && (
-          <div className="space-y-6">
-            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-slate-800 pb-3">
-                <div>
-                  <h2 className="text-xl font-extrabold text-white">
-                    Planejamento Tributário Brasil — Rentabilidade Bruta vs. Líquida (IR, IOF, Isenções & Come-Cotas)
-                  </h2>
-                  <p className="text-xs text-slate-400">
-                    Compare o rendimento líquido real após tabela regressiva de IR, IOF (1–29 dias), isenção de FIIs/LCI/LCA, regra dos R$ 20 mil/mês em Ações e Lei 14.754 (Exterior).
-                  </p>
-                </div>
-                <span className="px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs font-mono font-bold text-emerald-300">
-                  Economia Fiscal Máxima: R$ {taxComparison.maxTaxSavings.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-                <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1.5">
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Capital Aplicado</span>
-                    <strong className="font-mono text-white">
-                      R$ {taxInvestAmount.toLocaleString('pt-BR')}
-                    </strong>
-                  </div>
-                  <input
-                    type="range"
-                    min="10000"
-                    max="1000000"
-                    step="10000"
-                    value={taxInvestAmount}
-                    onChange={(e) => setTaxInvestAmount(Number(e.target.value))}
-                    className="w-full h-2 bg-slate-800 rounded-lg accent-cyan-400"
-                  />
-                </div>
-
-                <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1.5">
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Prazo do Resgate</span>
-                    <strong className="font-mono text-cyan-300">
-                      {taxDays} dias ({(taxDays / 30).toFixed(1)} meses)
-                    </strong>
-                  </div>
-                  <input
-                    type="range"
-                    min="10"
-                    max="1825"
-                    step="15"
-                    value={taxDays}
-                    onChange={(e) => setTaxDays(Number(e.target.value))}
-                    className="w-full h-2 bg-slate-800 rounded-lg accent-emerald-400"
-                  />
-                </div>
-
-                <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1.5">
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Rentabilidade Bruta</span>
-                    <strong className="font-mono text-emerald-400">{taxGrossAnnualPct.toFixed(1)}% a.a.</strong>
-                  </div>
-                  <input
-                    type="range"
-                    min="6"
-                    max="24"
-                    step="0.4"
-                    value={taxGrossAnnualPct}
-                    onChange={(e) => setTaxGrossAnnualPct(Number(e.target.value))}
-                    className="w-full h-2 bg-slate-800 rounded-lg accent-amber-400"
-                  />
-                </div>
-
-                <div className="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1.5">
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Vendas Ações/Mês</span>
-                    <strong className={`font-mono ${taxComparison.isStockExempt ? 'text-emerald-400' : 'text-amber-300'}`}>
-                      R$ {taxMonthlyStockSales.toLocaleString('pt-BR')}
-                    </strong>
-                  </div>
-                  <input
-                    type="range"
-                    min="5000"
-                    max="60000"
-                    step="2500"
-                    value={taxMonthlyStockSales}
-                    onChange={(e) => setTaxMonthlyStockSales(Number(e.target.value))}
-                    className="w-full h-2 bg-slate-800 rounded-lg accent-violet-400"
-                  />
-                  <label className="flex items-center gap-1.5 text-[11px] text-slate-300 pt-0.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={taxDayTradeMode}
-                      onChange={(e) => setTaxDayTradeMode(e.target.checked)}
-                    />
-                    <span>Operação Day Trade (20% IR)</span>
-                  </label>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {taxComparison.vehicles.map((v) => (
-                  <div key={v.id} className="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3">
-                    <div className="space-y-1.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-extrabold text-sm text-white">{v.name}</h3>
-                        <span
-                          className={`px-2 py-0.5 rounded font-mono text-[11px] font-bold shrink-0 ${
-                            v.effTaxPct === 0
-                              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                              : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                          }`}
-                        >
-                          IR/IOF: {v.effTaxPct}%
-                        </span>
-                      </div>
-                      <p className="text-xs text-cyan-300">{v.rule}</p>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80 font-mono text-xs">
-                      <div>
-                        <span className="text-[10px] text-slate-500 block">Lucro Bruto</span>
-                        <strong className="text-slate-200">
-                          R$ {v.grossProfit.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
-                        </strong>
-                      </div>
-                      <div>
-                        <span className="text-[10px] text-slate-500 block">Imposto</span>
-                        <strong className="text-rose-400">
-                          -R$ {v.taxPaid.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
-                        </strong>
-                      </div>
-                      <div>
-                        <span className="text-[10px] text-slate-500 block">Lucro Líquido</span>
-                        <strong className="text-emerald-400">
-                          R$ {v.netProfit.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
-                        </strong>
-                      </div>
-                    </div>
-
-                    <div className="text-[11px] bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-slate-300 flex items-center justify-between gap-2">
-                      <span>{v.highlight}</span>
-                      <strong className="font-mono text-emerald-300 shrink-0">{v.netAnnualPct}% líq/a</strong>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ================= ABA 8: ALERTAS & GATILHOS ================= */}
-        {activeTab === 'alerts' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
-              <h3 className="text-base font-extrabold text-white">Criar Novo Gatilho Automático (2s)</h3>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const val = safeNum(newAlertThreshold, NaN);
-                  if (!Number.isFinite(val)) return;
-                  const domain = newAlertMetric === 'rsi_below' ? 'technical' : 'price';
-                  setAlertRules((prev) => [
-                    {
-                      id: `rule-${Date.now()}`,
-                      name: `Alerta ${newAlertTicker} (${newAlertMetric} ${val})`,
-                      domain,
-                      targetId: newAlertTicker,
-                      metric: newAlertMetric,
-                      threshold: val,
-                      severity: 'opportunity',
-                      active: true,
-                      triggeredCount: 0,
-                      lastTriggeredAt: null
-                    },
-                    ...prev
-                  ]);
-                }}
-                className="space-y-3 text-xs"
-              >
-                <div>
-                  <label className="text-slate-400 block mb-1">Ativo Monitorado</label>
-                  <select
-                    value={newAlertTicker}
-                    onChange={(e) => setNewAlertTicker(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white"
-                  >
-                    {assets.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.ticker} — {a.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-slate-400 block mb-1">Condição de Disparo</label>
-                  <select
-                    value={newAlertMetric}
-                    onChange={(e) => setNewAlertMetric(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white"
-                  >
-                    <option value="price_above">Preço Maior ou Igual a (≥)</option>
-                    <option value="price_below">Preço Menor ou Igual a (≤)</option>
-                    <option value="rsi_below">IFR / RSI (14) Abaixo de (≤ Sobrevenda)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-slate-400 block mb-1">Valor Gatilho</label>
-                  <input
-                    type="number"
-                    step="any"
-                    value={newAlertThreshold}
-                    onChange={(e) => setNewAlertThreshold(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white font-mono"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold"
-                >
-                  Ativar Regra no Motor 2s
-                </button>
-              </form>
-            </div>
-
-            <div className="lg:col-span-7 space-y-4">
-              <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
-                <h3 className="text-base font-extrabold text-white">Regras Ativas ({alertRules.length})</h3>
-                {alertRules.map((r) => (
-                  <div key={r.id} className="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs">
-                    <div>
-                      <div className="font-bold text-white">{r.name}</div>
-                      <div className="font-mono text-slate-400">
-                        Alvo: {r.targetId} ({r.threshold}) • Disparos: {r.triggeredCount}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setAlertRules((prev) => prev.map((x) => (x.id === r.id ? { ...x, active: !x.active } : x)))
-                        }
-                        className={`px-2.5 py-1 rounded-lg font-bold ${
-                          r.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'
-                        }`}
-                      >
-                        {r.active ? 'Ativo' : 'Pausado'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setAlertRules((prev) => prev.filter((x) => x.id !== r.id))}
-                        className="text-rose-400 hover:text-rose-300 px-2"
-                      >
-                        Remover
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-2.5">
-                <h3 className="text-base font-extrabold text-white">Log Auditável de Disparos ({alertLogs.length})</h3>
-                {alertLogs.length === 0 ? (
-                  <p className="text-xs text-slate-400">O motor de 2s está monitorando os ativos e subestações em tempo real.</p>
-                ) : (
-                  alertLogs.map((l) => (
-                    <div key={l.id} className="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs flex justify-between gap-2">
-                      <div>
-                        <strong className="text-cyan-300 block">{l.title}</strong>
-                        <span className="text-slate-300">{l.message}</span>
-                      </div>
-                      <span className="font-mono text-slate-500 shrink-0">{l.time}</span>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ================= ABA 9: COMPARADOR & CORRELAÇÃO ================= */}
-        {activeTab === 'compare' && (
-          <div className="space-y-6">
-            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <div>
-                  <h2 className="text-lg font-extrabold text-white">Comparador Multi-Chart Normalizado (%)</h2>
-                  <p className="text-xs text-slate-400">Selecione até 4 ativos para comparar variação acumulada no mesmo período.</p>
-                </div>
-                <div className="flex gap-1.5 flex-wrap">
-                  {[
-                    { label: 'Cadeia IA & Energia', ids: ['NVDA', 'EQIX', 'CEG', 'VRT'] },
-                    { label: 'Brasil Macro', ids: ['PETR4', 'VALE3', 'ITUB4', 'HGLG11'] },
-                    { label: 'Globais & Cripto', ids: ['NVDA', 'BTC', 'GOLD', 'USDBRL'] }
-                  ].map((p, i) => (
+              <div className="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-base font-extrabold text-white">Pré-visualização do Relatório Executivo</h3>
+                  <div className="flex gap-2">
                     <button
-                      key={i}
-                      type="button"
-                      onClick={() => setCompareIds(p.ids)}
-                      className="px-3 py-1 rounded-lg text-xs font-bold bg-slate-950 border border-slate-800 text-cyan-300 hover:border-cyan-500"
-                    >
-                      {p.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {assets.slice(0, 18).map((a) => {
-                  const active = compareIds.includes(a.id);
-                  return (
-                    <button
-                      key={a.id}
                       type="button"
                       onClick={() => {
-                        if (active && compareIds.length > 1) setCompareIds((prev) => prev.filter((x) => x !== a.id));
-                        else if (!active && compareIds.length < 4) setCompareIds((prev) => [...prev, a.id]);
+                        if (navigator.clipboard) navigator.clipboard.writeText(executiveReportText);
+                        setCopyFeedback(true);
+                        setTimeout(() => setCopyFeedback(false), 2000);
                       }}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold border ${
-                        active ? 'bg-cyan-500 text-slate-950 border-cyan-400' : 'bg-slate-950 text-slate-400 border-slate-800'
-                      }`}
+                      className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300"
                     >
-                      {a.ticker}
+                      {copyFeedback ? 'Copiado!' : 'Copiar Markdown'}
                     </button>
-                  );
-                })}
-              </div>
-
-              {(() => {
-                const colors = ['#22d3ee', '#10b981', '#f59e0b', '#c084fc'];
-                const normSeries = compareIds.map((id) => {
-                  const ser = seriesMap[id] || [];
-                  const base = safeNum(ser[0]?.price, 1) || 1;
-                  return ser.map((pt) => ((safeNum(pt.price, base) - base) / base) * 100);
-                });
-                const allVals = normSeries.flat();
-                const minV = allVals.length ? Math.min(...allVals) - 0.2 : -1;
-                const maxV = allVals.length ? Math.max(...allVals) + 0.2 : 1;
-                const getX = (i, len) => 30 + (i / Math.max(1, len - 1)) * 680;
-                const getY = (v) => 190 - ((v - minV) / (maxV - minV || 1)) * 160;
-
-                return (
-                  <div className="bg-slate-950 rounded-xl border border-slate-800 p-3 space-y-3">
-                    <div className="flex flex-wrap gap-4 text-xs font-mono">
-                      {compareIds.map((id, idx) => {
-                        const arr = normSeries[idx] || [0];
-                        const last = arr[arr.length - 1] || 0;
-                        return (
-                          <span key={id} style={{ color: colors[idx] }} className="font-bold">
-                            ● {id}: {last >= 0 ? '+' : ''}
-                            {last.toFixed(2)}%
-                          </span>
-                        );
-                      })}
-                    </div>
-                    <svg viewBox="0 0 740 215" className="w-full h-56">
-                      <line x1="30" y1={getY(0)} x2="710" y2={getY(0)} stroke="#334155" strokeDasharray="4 4" />
-                      {normSeries.map((arr, idx) => {
-                        const d = arr.map((v, i) => `${i === 0 ? 'M' : 'L'} ${getX(i, arr.length)} ${getY(v)}`).join(' ');
-                        return <path key={compareIds[idx]} d={d} fill="none" stroke={colors[idx]} strokeWidth="2.4" />;
-                      })}
-                    </svg>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const blob = new Blob([executiveReportText], { type: 'text/markdown;charset=utf-8' });
+                        const url = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.href = url;
+                        link.download = `Relatorio_Nexus_Global_${new Date().toISOString().slice(0, 10)}.md`;
+                        link.click();
+                        URL.revokeObjectURL(url);
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-extrabold text-slate-950 inline-flex items-center gap-1"
+                    >
+                      <Icons.Download size={13} />
+                      <span>Baixar .MD</span>
+                    </button>
                   </div>
-                );
-              })()}
-            </div>
-
-            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 overflow-x-auto">
-              <h3 className="text-base font-extrabold text-white mb-3">Matriz de Correlação de Pearson (Tempo Real)</h3>
-              <table className="w-full text-center border-collapse min-w-[420px] text-xs font-mono">
-                <thead>
-                  <tr>
-                    <th className="p-2 text-left text-slate-400">Par</th>
-                    {compareIds.map((id) => (
-                      <th key={id} className="p-2 text-cyan-300">
-                        {id}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {compareIds.map((rowId) => (
-                    <tr key={rowId} className="border-t border-slate-800">
-                      <td className="p-2 text-left font-bold text-white">{rowId}</td>
-                      {compareIds.map((colId) => {
-                        const corr = rowId === colId ? 1 : computePearson(seriesMap[rowId], seriesMap[colId]);
-                        const bg =
-                          corr > 0.5
-                            ? 'bg-emerald-500/20 text-emerald-300'
-                            : corr < -0.3
-                            ? 'bg-rose-500/20 text-rose-300'
-                            : 'bg-slate-950 text-slate-300';
-                        return (
-                          <td key={colId} className={`p-2 rounded ${bg}`}>
-                            {corr.toFixed(2)}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* ================= ABA 10: WATCHLIST & RELATÓRIOS ================= */}
-        {activeTab === 'watchlist' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
-              <h2 className="text-lg font-extrabold text-white">Watchlist Persistente & Preço-Alvo</h2>
-              {watchlist.length === 0 ? (
-                <p className="text-xs text-slate-400">Nenhum ativo favoritado. Clique na estrela em qualquer gráfico ao vivo.</p>
-              ) : (
-                watchlist.map((w) => {
-                  const a = assets.find((x) => x.id === w.assetId);
-                  if (!a) return null;
-                  const upside = a.price > 0 ? ((w.targetPrice - a.price) / a.price) * 100 : 0;
-                  return (
-                    <div key={w.assetId} className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <strong className="font-mono text-cyan-400 text-sm mr-2">{a.ticker}</strong>
-                          <span className="text-white font-bold">{a.name}</span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleToggleWatchlist(w.assetId)}
-                          className="text-rose-400 hover:text-rose-300 font-bold"
-                        >
-                          Remover
-                        </button>
-                      </div>
-                      <div className="grid grid-cols-3 gap-2 font-mono">
-                        <div>
-                          <span className="text-slate-500 block text-[10px]">Atual (2s)</span>
-                          <strong className="text-white">
-                            {a.currency} {a.price.toFixed(2)}
-                          </strong>
-                        </div>
-                        <div>
-                          <span className="text-slate-500 block text-[10px]">Preço-Alvo</span>
-                          <input
-                            type="number"
-                            step="any"
-                            value={w.targetPrice}
-                            onChange={(e) => {
-                              const val = safeNum(e.target.value, w.targetPrice);
-                              setWatchlist((prev) =>
-                                prev.map((x) => (x.assetId === w.assetId ? { ...x, targetPrice: val } : x))
-                              );
-                            }}
-                            className="w-24 px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300"
-                          />
-                        </div>
-                        <div>
-                          <span className="text-slate-500 block text-[10px]">Upside</span>
-                          <strong className={upside >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
-                            {upside >= 0 ? '+' : ''}
-                            {upside.toFixed(1)}%
-                          </strong>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-
-            <div className="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <h2 className="text-lg font-extrabold text-white">Gerador de Relatório Executivo</h2>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard?.writeText(executiveReportText);
-                      setCopyFeedback(true);
-                      setTimeout(() => setCopyFeedback(false), 2000);
-                    }}
-                    className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white"
-                  >
-                    {copyFeedback ? 'Copiado!' : 'Copiar Markdown'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const blob = new Blob([executiveReportText], { type: 'text/markdown;charset=utf-8' });
-                      const url = URL.createObjectURL(blob);
-                      const a = document.createElement('a');
-                      a.href = url;
-                      a.download = `Nexus_Global_Finance_${new Date().toISOString().slice(0, 10)}.md`;
-                      a.click();
-                      URL.revokeObjectURL(url);
-                    }}
-                    className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1"
-                  >
-                    <Icons.Download size={13} />
-                    <span>Baixar .MD</span>
-                  </button>
                 </div>
-              </div>
 
-              <div className="flex flex-wrap gap-2 text-xs">
-                {[
-                  { key: 'macro', label: 'Macro & Juros' },
-                  { key: 'watchlist', label: 'Watchlist & Upside' },
-                  { key: 'telecom', label: 'Telecom & Cabos' },
-                  { key: 'energia', label: 'Energia & Data Centers' }
-                ].map((sec) => (
-                  <button
-                    key={sec.key}
-                    type="button"
-                    onClick={() => setReportSections((p) => ({ ...p, [sec.key]: !p[sec.key] }))}
-                    className={`px-3 py-1 rounded-lg font-bold border ${
-                      reportSections[sec.key]
-                        ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
-                        : 'bg-slate-950 border-slate-800 text-slate-400'
-                    }`}
-                  >
-                    {reportSections[sec.key] ? '✓ ' : ''}
-                    {sec.label}
-                  </button>
-                ))}
-              </div>
+                <div className="flex flex-wrap gap-3 text-xs">
+                  {[
+                    ['macro', 'Panorama Macro'],
+                    ['watchlist', 'Watchlist'],
+                    ['telecom', 'Telecom & Cabos'],
+                    ['energia', 'Energia & DC']
+                  ].map(([key, label]) => (
+                    <label key={key} className="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={reportSections[key]}
+                        onChange={(e) => setReportSections((prev) => ({ ...prev, [key]: e.target.checked }))}
+                        className="accent-cyan-400"
+                      />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </div>
 
-              <pre className="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs font-mono text-slate-300 whitespace-pre-wrap max-h-80 overflow-y-auto">
-                {executiveReportText}
-              </pre>
+                <pre className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-300 whitespace-pre-wrap max-h-80 overflow-y-auto">
+                  {executiveReportText}
+                </pre>
+              </div>
             </div>
           </div>
         )}
 
-        {/* ================= ABA 11: CONSULTOR & RADAR ================= */}
+        {/* ================= ABA 13: CONSULTOR & RADAR IA ================= */}
         {activeTab === 'advisor' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
-              <div className="flex items-center gap-2 text-cyan-300 font-extrabold text-base">
-                <Icons.Sparkles size={18} />
-                <span>Consultor Quantitativo de Alocação Institucional</span>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {[
-                  {
-                    label: 'Perfil Conservador (Renda & Liquidez)',
-                    text: 'Alocação Conservadora: 60% Tesouro Selic 2029 (12,25% a.a. liquidez diária), 25% Tesouro IPCA+ 2035 (juro real de 6,84%), 10% KNCR11 (FII CDI) e 5% Ouro.'
-                  },
-                  {
-                    label: 'Perfil Moderado (Equilíbrio Global)',
-                    text: 'Alocação Moderada: 35% Renda Fixa IPCA+, 25% FIIs (HGLG11/KNCR11), 25% Ações Globais & Infraestrutura IA (NVDA, EQIX, CEG, ITUB4) e 15% Ouro/Bitcoin.'
-                  },
-                  {
-                    label: 'Perfil Arrojado (IA, Energia & Cripto)',
-                    text: 'Alocação Arrojada: 40% Semicondutores & Data Centers (NVDA, ANET, EQIX), 25% Energia Limpa & Nuclear (CEG, VST, EQTL3), 20% Criptoativos (BTC, ETH, SOL) e 15% Tesouro IPCA+.'
-                  }
-                ].map((p, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => setAdvisorReply(p.text)}
-                    className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-cyan-500 text-xs font-bold text-slate-200"
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-
-              <textarea
-                rows={3}
-                value={advisorPrompt}
-                onChange={(e) => setAdvisorPrompt(e.target.value)}
-                className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-cyan-500"
-              />
-
-              <button
-                type="button"
-                onClick={() =>
-                  setAdvisorReply(
-                    `Diagnóstico Personalizado para "${advisorPrompt}": Com Selic em ${macroData.selic.toFixed(
-                      2
-                    )}% e dólar a R$ ${macroData.ptax.toFixed(
-                      2
-                    )}, recomendamos combinar carrego pós-fixado/IPCA+ no Brasil com exposição estrutural a Data Centers IA (EQIX, NVDA) e Energia Renovável (EQTL3, CEG).`
-                  )
-                }
-                className="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs"
-              >
-                Gerar Estratégia Quantitativa
-              </button>
-
-              <div className="p-4 rounded-xl bg-cyan-950/25 border border-cyan-500/30 text-xs sm:text-sm text-slate-200 leading-relaxed">
-                {advisorReply}
-              </div>
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-xl font-extrabold text-white">Consultor Quantitativo & Radar de Oportunidades IA</h2>
+              <p className="text-xs text-slate-400">Síntese estratégica combinando juros reais, infraestrutura de data centers e liquidez global.</p>
             </div>
 
-            <div className="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-4">
-              <h3 className="text-base font-extrabold text-white">Termômetro de Mercado & Liquidez</h3>
-              <div className="space-y-3 text-xs">
-                {[
-                  { label: 'Apetite Institucional IA & Data Centers', score: 92, color: 'bg-emerald-400' },
-                  { label: 'Atratividade Juro Real Brasil (IPCA+)', score: 95, color: 'bg-cyan-400' },
-                  { label: 'Fluxo ETFs Spot Bitcoin & Ethereum', score: 86, color: 'bg-indigo-400' },
-                  { label: 'Demanda Elétrica & Subestações 500kV', score: 94, color: 'bg-amber-400' }
-                ].map((m, i) => (
-                  <div key={i} className="space-y-1">
-                    <div className="flex justify-between">
-                      <span className="text-slate-300">{m.label}</span>
-                      <strong className="font-mono text-white">{m.score}/100</strong>
-                    </div>
-                    <div className="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden">
-                      <div className={`h-full ${m.color} rounded-full`} style={{ width: `${m.score}%` }} />
-                    </div>
-                  </div>
-                ))}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {[
+                {
+                  badge: 'RENDA FIXA REAL',
+                  title: 'Travamento IPCA+ 2035 (6,84% real)',
+                  desc: 'Juro real próximo ao teto histórico permite dobrar o poder de compra em ~10,5 anos com baixo risco soberano.'
+                },
+                {
+                  badge: 'INFRAESTRUTURA IA',
+                  title: 'Energia & Liquid Cooling (CEG, VRT, EQIX)',
+                  desc: 'Gargalos nas subestações elétricas tornam ativos com energia contratada e refrigeração líquida essenciais para IA.'
+                },
+                {
+                  badge: 'HUB NORDESTE BRASIL',
+                  title: 'Fortaleza / Pecém (Cabos + 94% Renovável)',
+                  desc: 'Menor latência da América do Sul para Europa/África e tarifa de US$ 51/MWh atraem projetos hyperscale.'
+                }
+              ].map((card, i) => (
+                <div key={i} className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-2">
+                  <span className="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-mono text-[10px] font-bold">
+                    {card.badge}
+                  </span>
+                  <h3 className="text-base font-extrabold text-white">{card.title}</h3>
+                  <p className="text-xs text-slate-300 leading-relaxed">{card.desc}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 space-y-3">
+              <h3 className="text-base font-extrabold text-white">Gerador de Tese & Alocação Personalizada</h3>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  value={advisorPrompt}
+                  onChange={(e) => setAdvisorPrompt(e.target.value)}
+                  className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAdvisorReply(
+                      `Análise Estratégica (${new Date().toLocaleTimeString('pt-BR')}): Para "${advisorPrompt}", recomendamos núcleo defensivo em Tesouro IPCA+ 2035 (6,84% real) e KNCR11 (CDI + 2,35%), somado a vetores seculares de crescimento em NVDA, EQIX, CEG e exposição cambial via Ouro/USD (R$ ${macroData.ptax.toFixed(2)}).`
+                    )
+                  }
+                  className="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs shrink-0"
+                >
+                  Gerar Recomendação
+                </button>
+              </div>
+              <div className="p-4 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                {advisorReply}
               </div>
             </div>
           </div>
         )}
       </main>
 
-      {/* MODAL DE DIAGNÓSTICO DE APIS & PROVEDORES */}
+      {/* ================= MODAL DE STATUS DAS APIS & CHAVES ================= */}
       {isApiModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
-          <div className="max-w-lg w-full bg-slate-900 border border-slate-700 rounded-2xl p-6 space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-base font-extrabold text-white flex items-center gap-2">
-                <Icons.Wifi size={18} className="text-emerald-400" />
-                <span>Diagnóstico de APIs & Sincronização (2s)</span>
-              </h3>
+              <h3 className="text-base font-extrabold text-white">Diagnóstico de APIs Reais & Provedores (2s)</h3>
               <button type="button" onClick={() => setIsApiModalOpen(false)} className="text-slate-400 hover:text-white">
                 <Icons.Close size={18} />
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 text-xs">
-              <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
-                <span className="text-slate-400 block">Ativos Sincronizados</span>
-                <strong className="font-mono text-emerald-400 text-base">
-                  {realSyncStats.syncedCount} / {realSyncStats.totalCount}
-                </strong>
-              </div>
-              <div className="bg-slate-950 p-3 rounded-xl border border-slate-800">
-                <span className="text-slate-400 block">Última Atualização</span>
-                <strong className="font-mono text-cyan-300 text-sm">{lastSyncAt || 'Em andamento...'}</strong>
-              </div>
-            </div>
-
-            <div className="space-y-2 text-xs">
+            <div className="grid grid-cols-2 gap-2.5 text-xs font-mono">
               {[
-                { name: 'Binance WebSocket & REST (Cripto)', st: wsConnected ? 'WS STREAM ATIVO' : providerStatus.binance },
-                { name: 'AwesomeAPI (Câmbio USD/BRL)', st: providerStatus.awesome },
-                { name: 'Banco Central SGS (Selic, CDI, IPCA, INCC)', st: providerStatus.bcb },
-                { name: 'Brapi & Yahoo Finance (Ações EUA, B3 & FIIs)', st: providerStatus.equities },
-                { name: 'Open-Meteo API (Clima & PUE Data Centers)', st: providerStatus.meteo }
-              ].map((p, i) => (
-                <div key={i} className="flex items-center justify-between bg-slate-950 p-2.5 rounded-xl border border-slate-800">
-                  <span className="text-slate-200">{p.name}</span>
-                  <span className="font-mono text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">
-                    {p.st}
-                  </span>
+                ['Binance WS / REST (Cripto)', wsConnected ? 'WS AO VIVO' : providerStatus.binance],
+                ['AwesomeAPI (Câmbio USD/BRL)', providerStatus.awesome],
+                ['Banco Central BCB (SGS)', providerStatus.bcb],
+                ['Brapi / Yahoo (Ações & FIIs)', providerStatus.equities],
+                ['Open-Meteo (Clima Polos DC)', providerStatus.meteo],
+                ['Último Ciclo Sincronizado', lastSyncAt || 'Iniciando...']
+              ].map(([label, st], idx) => (
+                <div key={idx} className="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                  <span className="text-slate-400 block text-[10px]">{label}</span>
+                  <strong className="text-emerald-400 uppercase">{st}</strong>
                 </div>
               ))}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div className="space-y-2.5 text-xs">
               <div>
-                <label className="text-slate-400 block mb-1">Token Brapi B3 (Opcional)</label>
+                <label className="text-slate-400 block mb-1">Token Brapi (Opcional • B3 sem limite de rate)</label>
                 <input
-                  type="password"
+                  type="text"
                   value={brapiToken}
                   onChange={(e) => {
                     setBrapiToken(e.target.value);
                     safeWriteStorage(STORAGE_KEYS.BRAPI_TOKEN, e.target.value);
                   }}
-                  placeholder="Cole seu token Brapi"
-                  className="w-full p-2 rounded-lg bg-slate-950 border border-slate-800 text-white"
+                  placeholder="Cole seu token brapi.dev (opcional)"
+                  className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white font-mono"
                 />
               </div>
               <div>
-                <label className="text-slate-400 block mb-1">Token Alpha Vantage (Opcional)</label>
+                <label className="text-slate-400 block mb-1">Chave Alpha Vantage (Opcional)</label>
                 <input
-                  type="password"
+                  type="text"
                   value={avToken}
                   onChange={(e) => {
                     setAvToken(e.target.value);
                     safeWriteStorage(STORAGE_KEYS.AV_TOKEN, e.target.value);
                   }}
-                  placeholder="Cole sua API Key"
-                  className="w-full p-2 rounded-lg bg-slate-950 border border-slate-800 text-white"
+                  placeholder="Cole sua chave Alpha Vantage (opcional)"
+                  className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white font-mono"
                 />
               </div>
             </div>
@@ -6156,35 +6561,37 @@ function NexusGlobalTerminal() {
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={syncAllRealApis}
-                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs inline-flex items-center gap-1.5"
+                onClick={() => {
+                  syncAllRealApis();
+                  setIsApiModalOpen(false);
+                }}
+                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs"
               >
-                <Icons.Refresh size={14} />
-                <span>Forçar Sincronização Agora</span>
+                Salvar & Forçar Sincronização
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* GAVETA LATERAL DO COPILOTO IA */}
+      {/* ================= GAVETA LATERAL DO COPILOTO IA ================= */}
       {isCopilotOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/70 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-slate-900 border-l border-slate-800 h-full flex flex-col justify-between p-5 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex justify-end">
+          <div className="bg-slate-900 border-l border-slate-800 w-full max-w-md h-full flex flex-col justify-between p-5 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <div className="flex items-center gap-2 font-extrabold text-cyan-300 text-sm">
-                <Icons.Bot size={18} />
-                <span>Copiloto Institucional Nexus IA</span>
+              <div className="flex items-center gap-2">
+                <Icons.Bot size={18} className="text-cyan-400" />
+                <h3 className="font-extrabold text-sm text-white">Copiloto Financeiro & Infra IA</h3>
               </div>
               <button type="button" onClick={() => setIsCopilotOpen(false)} className="text-slate-400 hover:text-white">
                 <Icons.Close size={18} />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto py-4 space-y-3">
-              {copilotMessages.map((m, i) => (
+            <div className="flex-1 overflow-y-auto space-y-3 py-4">
+              {copilotMessages.map((m, idx) => (
                 <div
-                  key={i}
+                  key={idx}
                   className={`p-3 rounded-2xl text-xs leading-relaxed ${
                     m.role === 'user'
                       ? 'bg-cyan-500/20 border border-cyan-500/40 text-white ml-8'
@@ -6196,42 +6603,36 @@ function NexusGlobalTerminal() {
               ))}
             </div>
 
-            <div className="space-y-2 pt-3 border-t border-slate-800">
+            <div className="space-y-2 border-t border-slate-800 pt-3">
               <div className="flex flex-wrap gap-1.5">
-                {['Analisar ativo atual', 'Cabos submarinos Fortaleza', 'Energia Pecém & PUE', 'Selic & Tesouro IPCA+'].map(
-                  (chip) => (
-                    <button
-                      key={chip}
-                      type="button"
-                      onClick={() => handleSendCopilot(chip)}
-                      className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-cyan-300 hover:border-cyan-500"
-                    >
-                      {chip}
-                    </button>
-                  )
-                )}
+                {['Analisar ativo atual', 'Cabos Fortaleza', 'Energia Pecém'].map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => handleSendCopilot(chip)}
+                    className="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-cyan-300 hover:border-cyan-500/50"
+                  >
+                    {chip}
+                  </button>
+                ))}
               </div>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSendCopilot();
-                }}
-                className="flex gap-2"
-              >
+              <div className="flex gap-2">
                 <input
                   type="text"
                   value={copilotInput}
                   onChange={(e) => setCopilotInput(e.target.value)}
-                  placeholder="Pergunte sobre ativos, juros, cabos ou energia..."
-                  className="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:border-cyan-500"
+                  onKeyDown={(e) => e.key === 'Enter' && handleSendCopilot()}
+                  placeholder="Pergunte sobre ativos, juros ou data centers..."
+                  className="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
                 />
                 <button
-                  type="submit"
+                  type="button"
+                  onClick={() => handleSendCopilot()}
                   className="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold"
                 >
                   <Icons.Send size={14} />
                 </button>
-              </form>
+              </div>
             </div>
           </div>
         </div>
